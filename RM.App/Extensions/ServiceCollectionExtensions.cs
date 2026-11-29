@@ -156,6 +156,21 @@ namespace RM.App.Extensions
         }
 
         /// <summary>
+        /// Регистрация контейнеров зависимостей.
+        /// </summary>
+        /// <param name="services">Коллекция сервисов.</param>
+        /// <returns>Обновленная коллекция сервисов.</returns>
+        public static IServiceCollection RegisterDependencyContainers(this IServiceCollection services)
+        {
+            services.AddSingleton<Dependencies.WorkTypes.Services>();
+            services.AddSingleton<Dependencies.WorkTypes.Factories>();
+            services.AddSingleton<Dependencies.WorkTypes.Mappers>();
+            services.AddSingleton<Dependencies.WorkTypes.Container>();
+
+            return services;
+        }
+
+        /// <summary>
         /// Регистрация моделей представления.
         /// </summary>
         /// <param name="services">Коллекция сервисов.</param>

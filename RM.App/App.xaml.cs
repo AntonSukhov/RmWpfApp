@@ -36,6 +36,7 @@ namespace RM.App
             services.RegisterServices();
             services.RegisterUiObjects();
             services.RegisterUiConfigurations();
+            services.RegisterDependencyContainers();
             services.RegisterFactories();
             services.RegisterViewModels(); ;
             services.RegisterAutoMapperProfiles();

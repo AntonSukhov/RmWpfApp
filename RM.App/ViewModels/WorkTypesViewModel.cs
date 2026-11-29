@@ -1,14 +1,9 @@
 ﻿using Infrastructure.Foundation.Commands;
-using Infrastructure.Mapping.Interfaces;
 using Infrastructure.Mvvm.ViewModels;
 using Infrastructure.Wpf.Enums;
-using Infrastructure.Wpf.Services.Dialogs;
-using Infrastructure.Wpf.Services.Notifications;
 using RM.Api.DTOs.Requests;
-using RM.Api.DTOs.Responses;
-using RM.Api.Services;
+using RM.App.Dependencies.WorkTypes;
 using RM.App.Enums;
-using RM.App.Factories;
 using RM.App.Models;
 using RM.App.Views;
 using System;
@@ -21,12 +16,7 @@ namespace RM.App.ViewModels
     /// </summary>
     public class WorkTypesViewModel : LoadingViewModelBase
     {
-        private readonly IWorkTypeService _workTypeService;
-        private readonly IWorkUnitService _workUnitService;
-        private readonly IMapper<WorkTypeResponse, WorkType> _workTypeMapper;
-        private readonly INotificationService _notificationService;
-        private readonly IDialogService _dialogService;
-        private readonly IEditWorkTypeWindowViewModelFactory _editWorkTypeWindowViewModelFactory;
+        private readonly Container _container;
 
         /// <summary>
         /// Получает виды работ.
@@ -49,33 +39,11 @@ namespace RM.App.ViewModels
         /// <summary>
         /// Инициализирует экземпляр <see cref="WorkTypesViewModel"/>.
         /// </summary>
-        /// <param name="workTypeService">Сервис вида работ.</param>
-        /// <param name="workUnitService">Сервис единицы работ.</param>
-        /// <param name="notificationService">Сервис уведомления пользователя.</param>
-        /// <param name="workTypeMapper">Маппет вида работы.</param>
-        /// <param name="editWorkTypeWindowViewModelFactory">
-        /// Фабрика модели представления <see cref="EditWorkTypeWindowViewModel"/>.
-        /// </param>
-        public WorkTypesViewModel(IWorkTypeService workTypeService,
-                                  IWorkUnitService workUnitService,
-                                  INotificationService notificationService,
-                                  IDialogService dialogService,
-                                  IMapper<WorkTypeResponse, WorkType> workTypeMapper,
-                                  IEditWorkTypeWindowViewModelFactory editWorkTypeWindowViewModelFactory)
+        /// <param name="container">Контейнер зависимостей видов работ.</param>
+        public WorkTypesViewModel(Container container)
         {
-            _workTypeService = workTypeService
-                ?? throw new ArgumentNullException(nameof(workTypeService));
-            _workUnitService = workUnitService
-                ?? throw new ArgumentNullException(nameof(workUnitService));
-            _notificationService = notificationService
-                ?? throw new ArgumentNullException(nameof(notificationService));
-            _dialogService = dialogService
-                ?? throw new ArgumentNullException(nameof(dialogService));
-            _workTypeMapper = workTypeMapper
-                ?? throw new ArgumentNullException(nameof(workTypeMapper));
-            _editWorkTypeWindowViewModelFactory = editWorkTypeWindowViewModelFactory
-                ?? throw new ArgumentNullException(nameof(editWorkTypeWindowViewModelFactory));
-
+            _container = container
+                ?? throw new ArgumentNullException(nameof(container));
 
             WorkTypes = new ObservableCollection<WorkType>();
 
@@ -89,7 +57,7 @@ namespace RM.App.ViewModels
 
             try
             {
-                var workTypeDtos = await _workTypeService.GetAllAsync(
+                var workTypeDtos = await _container.Services.WorkTypeService.GetAllAsync(
                     new Api.DTOs.Requests.PageOptionsRequest
                     {
                         PageNumber = 1,
@@ -100,14 +68,14 @@ namespace RM.App.ViewModels
 
                 foreach (var item in workTypeDtos)
                 {
-                    var workType = _workTypeMapper.Map(item);
+                    var workType = _container.Mappers.WorkTypeMapper.Map(item);
 
                     WorkTypes.Add(workType);
                 }
             }
             catch
             {
-                _notificationService.Show(
+                _container.Services.NotificationService.Show(
                     "Не удалось загрузить виды работ. Попробуйте повторить позже.",
                     "Ошибка при загрузке видов работ",
                     icon: Infrastructure.Wpf.Enums.NotificationIcon.Error);
@@ -120,9 +88,9 @@ namespace RM.App.ViewModels
 
         private async void ExecuteCreateWorkType(object obj)
         {
-            var viewModel = _editWorkTypeWindowViewModelFactory.Create(DialogMode.Create);
+            var viewModel = _container.Factories.EditWorkTypeWindowViewModelFactory.Create(DialogMode.Create);
 
-            if (_dialogService.Show(viewModel) == DialogResult.Confirmed)
+            if (_container.Services.DialogService.Show(viewModel) == DialogResult.Confirmed)
             {
                 IsLoading = true;
 
@@ -135,7 +103,7 @@ namespace RM.App.ViewModels
                     };
 
 
-                    var workTypeId = await _workTypeService.CreateAsync(
+                    var workTypeId = await _container.Services.WorkTypeService.CreateAsync(
                         workTypeCreationRequest);
 
                     WorkUnit workUnit = null;
@@ -143,7 +111,7 @@ namespace RM.App.ViewModels
                     if (workTypeCreationRequest.WorkUnitId != null)
                     {
 
-                        var workUnitResponse = await _workUnitService.GetByIdAsync(workTypeCreationRequest.WorkUnitId.Value);
+                        var workUnitResponse = await _container.Services.WorkUnitService.GetByIdAsync(workTypeCreationRequest.WorkUnitId.Value);
                         workUnit = new WorkUnit
                         {
                             Id = workUnitResponse.Id,
@@ -163,7 +131,7 @@ namespace RM.App.ViewModels
                 }
                 catch
                 {
-                    _notificationService.Show(
+                    _container.Services.NotificationService.Show(
                         "Не удалось создать вид работ. Попробуйте повторить позже.",
                         "Ошибка при создании вида работ",
                         icon: NotificationIcon.Error);

@@ -56,6 +56,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Dependencies\WorkTypes\Container.cs" />
+    <Compile Include="Dependencies\WorkTypes\Factories.cs" />
+    <Compile Include="Dependencies\WorkTypes\Mappers.cs" />
+    <Compile Include="Dependencies\WorkTypes\Services.cs" />
     <Compile Include="Extensions\ServiceCollectionExtensions.cs" />
     <Compile Include="Factories\EditWorkTypeWindowViewModelFactory.cs" />
     <Compile Include="Factories\IEditWorkTypeWindowViewModelFactory.cs" />
