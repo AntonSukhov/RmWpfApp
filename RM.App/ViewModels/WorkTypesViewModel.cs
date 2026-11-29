@@ -25,6 +25,20 @@ namespace RM.App.ViewModels
         public ObservableCollection<WorkType> WorkTypes { get; }
 
         /// <summary>
+        /// Получает или задает выбранный вид работ.
+        /// </summary>
+        /// <value>Выбранный вид работ.</value>
+        public WorkType SelectedWorkType
+        {
+            get => GetValue<WorkType>();
+            set
+            {
+                SetValue(value);
+                DeleteWorkTypeCommand?.RaiseCanExecuteChanged();
+            }
+        }
+
+        /// <summary>
         /// Получает команду перезагрузки списка видов работ из сервиса.
         /// </summary>
         /// <value>Команда перезагрузки списка видов работ.</value>
@@ -35,6 +49,12 @@ namespace RM.App.ViewModels
         /// </summary>
         /// <value>Команда создания вида работ.</value>
         public RelayCommand CreateWorkTypeCommand { get; }
+
+        /// <summary>
+        /// Получает команду удаления вида работ.
+        /// </summary>
+        /// <value>Команда удаления вида работ.</value>
+        public RelayCommand DeleteWorkTypeCommand { get; }
 
         /// <summary>
         /// Инициализирует экземпляр <see cref="WorkTypesViewModel"/>.
@@ -49,6 +69,8 @@ namespace RM.App.ViewModels
 
             ReloadWorkTypesCommand = new RelayCommand(ExecuteReloadWorkTypes);
             CreateWorkTypeCommand = new RelayCommand(ExecuteCreateWorkType);
+            DeleteWorkTypeCommand = new RelayCommand(ExecuteDeleteWorkType,
+                CanExecuteDeleteWorkType);
         }
 
         private async void ExecuteReloadWorkTypes(object obj)
@@ -81,7 +103,6 @@ namespace RM.App.ViewModels
                 IsLoading = false;
             }
         }
-
         private async void ExecuteCreateWorkType(object obj)
         {
             var viewModel = _container.Factories.EditWorkTypeWindowViewModelFactory.Create(DialogMode.Create);
@@ -134,5 +155,37 @@ namespace RM.App.ViewModels
                 }
             }
         }
+
+        private async void ExecuteDeleteWorkType(object obj)
+        {
+            if (_container.Services.NotificationService.Show(
+                $"Вы точно хотите удалить вид работ \"{SelectedWorkType.Name}\"?",
+                "Удаление выбранного вида работ",
+                NotificationButton.YesNo,
+                NotificationIcon.Question) == NotificationResult.Yes)
+            {
+                IsLoading = true;
+
+                try
+                {
+                    await _container.Services.WorkTypeService.DeleteAsync(SelectedWorkType.Id);
+
+                    WorkTypes.Remove(SelectedWorkType);
+                }
+                catch
+                {
+                    _container.Services.NotificationService.Show(
+                        $"Не удалось удалить вид работ \"{SelectedWorkType.Name}\". Попробуйте повторить позже.",
+                        "Ошибка при удалении выбранного вида работ",
+                        icon: NotificationIcon.Error);
+                }
+                finally
+                {
+                    IsLoading = false;
+                }
+            }
+        }
+
+        private bool CanExecuteDeleteWorkType(object obj) => SelectedWorkType != null;
     }
 }

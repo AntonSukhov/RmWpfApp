@@ -19,12 +19,16 @@
         <Menu Grid.Row="0">
             <MenuItem Header="Действия">
                 <MenuItem   Header="Обновить список видов работ" 
-                            ToolTip="Получить актуальные виды работ из сервиса"
+                            ToolTip="Получает актуальные виды работ"
                             Command="{Binding ReloadWorkTypesCommand}"/>
                 
                 <MenuItem   Header="Создать вид работ" 
-                            ToolTip="Создать вид работ"
+                            ToolTip="Создает новый вид работ"
                             Command="{Binding CreateWorkTypeCommand}"/>
+                
+                <MenuItem   Header="Удалить вид работ" 
+                            ToolTip="Удаляет выбранный вид работ"
+                            Command="{Binding DeleteWorkTypeCommand}"/>
             </MenuItem>
             <MenuItem Header="Окно"/>
             <MenuItem Header="Справка">
@@ -35,7 +39,7 @@
         <ToolBarTray Grid.Row="1">
             <ToolBar>
                 <Button Command="{Binding ReloadWorkTypesCommand}" 
-                        ToolTip="Получить актуальные виды работ из сервиса">
+                        ToolTip="Получает актуальные виды работ">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⟳" 
                            FontSize="16" 
@@ -50,7 +54,7 @@
                 <Separator />
                 
                 <Button Command="{Binding CreateWorkTypeCommand}" 
-                        ToolTip="Создать вид работ">
+                        ToolTip="Создает новый вид работ">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock  Text="+" 
                                     FontSize="18" 
@@ -62,17 +66,31 @@
                                     Margin="4,0,0,0"/>
                     </StackPanel>
                 </Button>
-                
-                
+
+                <Button Command="{Binding  DeleteWorkTypeCommand}" 
+                        ToolTip="Удаляет выбранный вид работ">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock  Text="-" 
+                                    FontSize="18" 
+                                    VerticalAlignment="Center" 
+                                    Margin="0,-2,0,0"/>
+
+                        <TextBlock  Text="Удалить вид работ" 
+                                    VerticalAlignment="Center" 
+                                     Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
             </ToolBar>
         </ToolBarTray>
 
         <DataGrid   Grid.Row="2" 
                     IsReadOnly="True" 
                     SelectionMode="Extended"
-                    SelectionUnit="Cell"
+                    SelectionUnit="FullRow"
                     i:LoadingAdornerHelper.IsLoading="{Binding IsLoading}"
                     ItemsSource="{Binding WorkTypes, Mode=OneWay}"
+                    SelectedItem="{Binding SelectedWorkType, Mode=TwoWay}"
                     AutoGenerateColumns="False">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ИД вида работ" Binding="{Binding Id}"/>
@@ -84,11 +102,15 @@
                 <ContextMenu>
                     <MenuItem   Header="Обновить список" 
                                 Command="{Binding ReloadWorkTypesCommand}" 
-                                ToolTip="Получить актуальные виды работ из сервиса"/>
+                                ToolTip="Получает актуальные виды работ"/>
                     
                     <MenuItem   Header="Создать вид работ" 
                                 Command="{Binding CreateWorkTypeCommand}" 
-                                ToolTip="Создать новый вид работ"/>
+                                ToolTip="Создает новый вид работ"/>
+
+                    <MenuItem   Header="Удалить вид работ" 
+                                Command="{Binding DeleteWorkTypeCommand}" 
+                                ToolTip="Удаляет выбранный вид работ"/>
                 </ContextMenu>
             </DataGrid.ContextMenu>
 
