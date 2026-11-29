@@ -1,6 +1,6 @@
 # RmWpfApp
 
-WPF-приложение (**.NET Framework 4.8**, C#), построенное по паттерну **MVVM** с внедрением зависимостей через **Microsoft.Extensions.DependencyInjection**, для просмотра и управления **справочниками**: единицы работ, виды работ и исполнители договоров. Для видов работ реализован сценарий создания записи через модальное диалоговое окно.
+WPF-приложение (**.NET Framework 4.8**, C#), построенное по паттерну **MVVM** с внедрением зависимостей через **Microsoft.Extensions.DependencyInjection**, для просмотра и управления **справочниками**: единицы работ, виды работ и исполнители договоров. Для видов работ реализованы сценарии создания и удаления записей; создание выполняется через модальное диалоговое окно.
 
 ---
 
@@ -92,10 +92,9 @@ RmWpfApp/
 ├── RM.App.sln               # Решение (1 проект)
 ├── README.md
 └── RM.App/
-    ├── Program.cs           # (через App.xaml / App.xaml.cs — точка входа)
-    ├── App.xaml             # Ресурсы приложения
-    ├── App.config           # Конфигурация (binding redirects, appSettings)
-    ├── RM.App.csproj        # Проект (net48, WPF)
+    ├── App.xaml             # Ресурсы приложения + точка входа (App.xaml.cs)
+    ├── App.config           # Конфигурация (appSettings: RmWebApiBaseUrl)
+    ├── RM.App.csproj        # Проект (net48, WPF, PackageReference)
     ├── Dependencies/
     │   └── WorkTypes/
     │       ├── Container.cs             # Контейнер зависимостей модуля
@@ -159,7 +158,7 @@ RmWpfApp/
 |---|---|
 | `NotifyPropertyChangedBase` | Абстрактный базовый класс: реализует `INotifyPropertyChanged`, методы `GetValue<T>()` / `SetValue<T>(value)` |
 | `NotifyPropertyChangedValueStoreBase` | Наследник `NotifyPropertyChangedBase`: поддерживает strongly-typed свойства с ключами (именами), методы `GetValue<T>(propertyName)` / `SetValue(value, propertyName)` |
-| `LoadingViewModelBase` | Базовый класс ViewModel с свойством `IsLoading` (индикатор загрузки) |
+| `LoadingViewModelBase` | Базовый класс ViewModel (`Infrastructure.Mvvm.ViewModels`) со свойством `IsLoading` — используется для `LoadingAdornerHelper.IsLoading` в XAML |
 | `RelayCommand` | `ICommand` с делегатами `execute`/`canExecute` |
 
 ---
@@ -218,10 +217,13 @@ classDiagram
     class IWorkUnitService {
         <<interface>>
         +GetAllAsync() Task~IList~WorkUnitResponse~~
+        +GetByIdAsync(short) Task~WorkUnitResponse~
     }
     class IWorkTypeService {
         <<interface>>
         +GetAllAsync(PageOptionsRequest) Task~IList~WorkTypeResponse~~
+        +CreateAsync(WorkTypeCreationRequest) Task~Guid~
+        +DeleteAsync(Guid) Task
     }
     class IPerformerService {
         <<interface>>
@@ -230,7 +232,7 @@ classDiagram
 
     class INotificationService {
         <<interface>>
-        +Show(message, title, icon)
+        +Show(message, title, buttons, icon) NotificationResult
     }
     class IDialogService {
         <<interface>>
@@ -265,8 +267,8 @@ classDiagram
         +IsLoading : bool
     }
 
-    class WorkUnit {
-        +Id : int
+class WorkUnit {
+        +Id : short
         +Name : string
     }
     class WorkType {
@@ -302,22 +304,28 @@ classDiagram
     class WorkTypesViewModel {
         -_container : Container
         +WorkTypes : ObservableCollection~WorkType~
+        +SelectedWorkType : WorkType
         +ReloadWorkTypesCommand : RelayCommand
         +CreateWorkTypeCommand : RelayCommand
+        +DeleteWorkTypeCommand : RelayCommand
         -ExecuteReloadWorkTypes(obj)
         -ExecuteCreateWorkType(obj)
+        -ExecuteDeleteWorkType(obj)
+        -CanExecuteDeleteWorkType(obj) bool
     }
 
     class EditWorkTypeWindowViewModel {
         -_workUnitService : IWorkUnitService
         -_notificationService : INotificationService
         -_workUnitMapper : IMapper~WorkUnitResponse, WorkUnit~
+        -_emptyWorkUnit : WorkUnit
         +RequestClose : event
         +DialogMode : DialogMode
         +WindowTitle : string
         +WorkTypeName : string
         +WorkUnits : ObservableCollection~WorkUnit~
         +SelectedWorkUnit : WorkUnit
+        +ResultWorkUnit : WorkUnit
         +ReloadWorkUnitsCommand : RelayCommand
         +SaveWorkTypeCommand : RelayCommand
     }
@@ -392,6 +400,7 @@ classDiagram
     }
     class Mappers {
         +WorkTypeMapper : IMapper~WorkTypeResponse, WorkType~
+        +WorkUnitMapper : IMapper~WorkUnitResponse, WorkUnit~
     }
 
     class ApplicationWindow {
@@ -408,6 +417,7 @@ classDiagram
     }
     class EditWorkTypeWindow {
         <<Window>>
+        +OnLoaded()
         +OnDataContextChanged()
         +OnRequestClose()
     }
@@ -423,7 +433,7 @@ classDiagram
     NotifyPropertyChangedValueStoreBase <|-- WorkType
     NotifyPropertyChangedValueStoreBase <|-- AboutWindowViewModel
     NotifyPropertyChangedBase <|-- PerformersViewModel
-    NotifyPropertyChangedBase <|-- ApplicationWindowViewModel
+    NotifyPropertyChangedValueStoreBase <|-- ApplicationWindowViewModel
     LoadingViewModelBase <|-- WorkUnitsViewModel
     LoadingViewModelBase <|-- WorkTypesViewModel
     LoadingViewModelBase <|-- EditWorkTypeWindowViewModel
@@ -456,6 +466,7 @@ classDiagram
     WorkTypesViewModel --> WorkType : ObservableCollection
     EditWorkTypeWindowViewModel --> IWorkUnitService : зависит от
     EditWorkTypeWindowViewModel --> INotificationService : зависит от
+    EditWorkTypeWindowViewModel --> IMapper~WorkUnitResponse,WorkUnit~ : зависит от
     EditWorkTypeWindowViewModel --> WorkUnit : ObservableCollection
     ApplicationWindowViewModel --> IWindowService : зависит от
     ApplicationWindowViewModel --> IRegionService : зависит от
@@ -522,7 +533,7 @@ flowchart LR
 
 | Метод | Регистрация | Lifetime |
 |---|---|---|
-| `RegisterHttpClients` | HttpClient `"RmWebApi"` с `BaseAddress` из `app.config` | Transient (через `AddHttpClient`) |
+| `RegisterHttpClients` | HttpClient `"RmWebApi"` с `BaseAddress` из `App.config` (ключ `RmWebApiBaseUrl`) и `Timeout` 30 сек | Transient (через `AddHttpClient`) |
 | `RegisterServices` | `IWorkTypeService → WorkTypeService`, `IWorkUnitService → WorkUnitService`, `IPerformerService → PerformerService`, `INotificationService → MessageBoxNotificationService`, `IDialogService → DialogService`, `IWindowService → WindowService`, `IRegionService → RegionService` | Transient / Singleton |
 | `RegisterUiObjects` | `ApplicationWindow`, `AboutWindow`, `EditWorkTypeWindow`, `WorkUnitsView`, `WorkTypesView`, `PerformersView` | Singleton / Transient |
 | `RegisterUiConfigurations` | `Dictionary<Type, WindowConfiguration>`, `Dictionary<Type, RegionItemConfiguration>`, `Dictionary<Type, DialogConfiguration>` | Singleton |
@@ -547,14 +558,16 @@ flowchart LR
 ## Сборка и запуск
 
 ```bash
-# Сборка (требуется .NET Framework 4.8 targeting pack / Visual Studio)
-dotnet build RM.App.sln
+# Сборка через MSBuild (проект старого формата, требует .NET Framework 4.8 targeting pack)
+msbuild RM.App.sln /p:Configuration=Debug
 
-# Запуск
-dotnet run --project RM.App
+# Либо сборка в Visual Studio (Ctrl+Shift+B)
+
+# Запуск собранного исполняемого файла
+RM.App\bin\Debug\RM.App.exe
 ```
 
-Приложение открывает главное окно **«Рабочее место сотрудника»** (`ApplicationWindow`). Пункт меню **«Модули → Справочник единиц работ»**, **«Справочник видов работ»** или **«Справочник исполнителей»**, а также соответствующие кнопки на панели инструментов открывают справочники во вкладках `TabControl`. Выбор вкладки загружает данные из REST API (базовый URL задаётся в `app.config` как `RmWebApiBaseUrl`). Кнопка **«Закрыть»** закрывает все открытые вкладки. Пункт меню **«Справка → О программе»** открывает модальное окно «О программе». В справочнике видов работ команды **«Создать вид работ»** (меню «Действия», панель инструментов и контекстное меню таблицы) открывают модальное окно `EditWorkTypeWindow`; после сохранения новый вид работ добавляется в таблицу.
+Приложение открывает главное окно **«Рабочее место сотрудника»** (`ApplicationWindow`). Пункты меню **«Модули → Модуль работы с ГПД → Справочник единиц работ / Справочник видов работ / Справочник исполнителей»**, а также соответствующие кнопки на панели инструментов открывают справочники во вкладках `TabControl` (заголовки вкладок задаются в `RegionItemConfiguration`: «Единицы работ», «Виды работ», «Исполнители договоров»). Выбор вкладки загружает данные из REST API (базовый URL задаётся в `App.config` как `RmWebApiBaseUrl`). Кнопка **«Закрыть»** закрывает все открытые вкладки. Пункт меню **«Справка → О программе»** открывает модальное окно «О программе». В справочнике видов работ команда **«Создать вид работ»** (меню «Действия», панель инструментов и контекстное меню таблицы) открывает модальное окно `EditWorkTypeWindow`; после сохранения новый вид работ добавляется в таблицу. Команда **«Удалить вид работ»** удаляет выделенную строку после подтверждения.
 
 ### NuGet-пакеты
 
@@ -564,7 +577,7 @@ dotnet run --project RM.App
 | `Infrastructure.Mapping.AutoMapper` | 2.0.0 | Обёртка AutoMapper для DI |
 | `Infrastructure.MvvmBase` | 1.0.0 | Базовые классы MVVM (NotifyPropertyChangedBase, LoadingViewModelBase, RelayCommand) |
 | `Infrastructure.Wpf` | 1.1.0 | WPF-сервисы (IWindowService, IRegionService, INotificationService) |
-| `RM.Api` | 2.0.1 | API-клиенты, DTO и сервисы |
+| `RM.Api` | 2.1.0 | API-клиенты, DTO и сервисы |
 
 ---
 
@@ -573,10 +586,13 @@ dotnet run --project RM.App
 - `WorkTypesViewModel` и `WorkUnitsViewModel` используют AutoMapper (`IMapper<WorkTypeResponse, WorkType>` и `IMapper<WorkUnitResponse, WorkUnit>` соответственно); `WorkTypeMappingProfile` и `WorkUnitMappingProfile` зарегистрированы в `RegisterAutoMapperProfiles()`.
 - `WorkTypesViewModel` получает зависимости одним параметром — `Dependencies.WorkTypes.Container`, так как число внедряемых объектов больше пяти. `WorkUnitsViewModel` по-прежнему принимает зависимости напрямую (их три).
 - `EditWorkTypeWindowViewModel` уведомляет View о закрытии через событие `RequestClose`. Подписка выполняется в `EditWorkTypeWindow.OnDataContextChanged`, а не в конструкторе, потому что `DialogService` присваивает `DataContext` уже после создания окна.
+- `EditWorkTypeWindowViewModel` добавляет в список единиц работ служебный элемент `_emptyWorkUnit` («не указана»), а наружу отдаёт `ResultWorkUnit` — `null`, если выбрана именно эта заглушка.
 - `EditWorkTypeWindowViewModel.ExecuteSaveWorkType` при пустом названии показывает уведомление и завершается без закрытия окна.
-- `WorkTypesViewModel.ExecuteCreateWorkType` после подтверждения диалога вызывает `IWorkTypeService.CreateAsync`, затем `IWorkUnitService.GetByIdAsync` (если единица выбрана) и добавляет новую запись в `WorkTypes` локально, без перезагрузки списка.
+- `WorkTypesViewModel.ExecuteCreateWorkType` после подтверждения диалога вызывает `IWorkTypeService.CreateAsync`, затем `IWorkUnitService.GetByIdAsync` (если единица выбрана), получает `WorkUnit` через `_container.Mappers.WorkUnitMapper` и добавляет новую запись в `WorkTypes` локально, без перезагрузки списка.
+- `WorkTypesViewModel.ExecuteDeleteWorkType` перед удалением запрашивает подтверждение через `INotificationService.Show(..., NotificationButton.YesNo, NotificationIcon.Question)`, затем вызывает `IWorkTypeService.DeleteAsync(SelectedWorkType.Id)` и удаляет строку из `WorkTypes` локально. Команда недоступна, когда `SelectedWorkType == null` (`CanExecuteDeleteWorkType`), а `SelectedWorkType` вызывает `RaiseCanExecuteChanged()` при каждом изменении.
+- `DialogMode.Edit` объявлен в перечислении и поддержан заголовком окна, но сценарий редактирования пока не вызывается из `WorkTypesViewModel` — используется только `DialogMode.Create`.
 - `PerformersViewModel` и `AboutWindowViewModel` — заглушки: не содержат бизнес-логики и не зависят от API-сервисов.
 - `PerformersViewModelFactory` и `AboutWindowViewModelFactory` не внедряют зависимости — просто создают `new`.
-- Базовый URL API (`RmWebApiBaseUrl`) задаётся в `app.config` и жёстко привязан к `https://192.168.122.1:5001/`.
+- Базовый URL API (`RmWebApiBaseUrl`) задаётся в `App.config` и жёстко привязан к `https://192.168.122.1:5001/`; `HttpClient` создаётся с таймаутом 30 секунд, при отсутствии ключа бросается `InvalidOperationException`.
 - Тестовый проект отсутствует.
-- `WorkTypesView` и `WorkUnitsView` загружают данные автоматически при событии `Loaded` (`OnLoaded`).
+- `WorkTypesView`, `WorkUnitsView` и `EditWorkTypeWindow` загружают данные автоматически при событии `Loaded` (`OnLoaded`).
