@@ -17,13 +17,23 @@ namespace RM.App.Dependencies.WorkTypes
         public IMapper<WorkTypeResponse, WorkType> WorkTypeMapper { get; }
 
         /// <summary>
+        /// Получает преобразователь <see cref="WorkUnitResponse"/> в <see cref="WorkUnit"/>.
+        /// </summary>
+        /// <value>Маппер единицы работы.</value>
+        public IMapper<WorkUnitResponse, WorkUnit> WorkUnitMapper { get; }
+
+        /// <summary>
         /// Инициализирует экземпляр <see cref="Mappers"/>.
         /// </summary>
         /// <param name="workTypeMapper">Маппер вида работы.</param>
-        public Mappers(IMapper<WorkTypeResponse, WorkType> workTypeMapper)
+        /// <param name="workUnitMapper">Маппер единицы работы.</param>
+        public Mappers(IMapper<WorkTypeResponse, WorkType> workTypeMapper,
+                       IMapper<WorkUnitResponse, WorkUnit> workUnitMapper)
         {
             WorkTypeMapper = workTypeMapper
                 ?? throw new ArgumentNullException(nameof(workTypeMapper));
+            WorkUnitMapper = workUnitMapper
+                ?? throw new ArgumentNullException(nameof(workUnitMapper));
         }
     }
 }

@@ -57,12 +57,8 @@ namespace RM.App.ViewModels
 
             try
             {
-                var workTypeDtos = await _container.Services.WorkTypeService.GetAllAsync(
-                    new Api.DTOs.Requests.PageOptionsRequest
-                    {
-                        PageNumber = 1,
-                        PageSize = 1000
-                    });
+                var pageOptions = new PageOptionsRequest { PageNumber = 1, PageSize = 1000 };
+                var workTypeDtos = await _container.Services.WorkTypeService.GetAllAsync(pageOptions);
 
                 WorkTypes.Clear();
 
@@ -78,7 +74,7 @@ namespace RM.App.ViewModels
                 _container.Services.NotificationService.Show(
                     "Не удалось загрузить виды работ. Попробуйте повторить позже.",
                     "Ошибка при загрузке видов работ",
-                    icon: Infrastructure.Wpf.Enums.NotificationIcon.Error);
+                    icon: NotificationIcon.Error);
             }
             finally
             {
@@ -102,7 +98,6 @@ namespace RM.App.ViewModels
                         WorkUnitId = viewModel.ResultWorkUnit?.Id
                     };
 
-
                     var workTypeId = await _container.Services.WorkTypeService.CreateAsync(
                         workTypeCreationRequest);
 
@@ -110,13 +105,10 @@ namespace RM.App.ViewModels
 
                     if (workTypeCreationRequest.WorkUnitId != null)
                     {
+                        var workUnitResponse = await _container.Services.WorkUnitService.GetByIdAsync(
+                            workTypeCreationRequest.WorkUnitId.Value);
 
-                        var workUnitResponse = await _container.Services.WorkUnitService.GetByIdAsync(workTypeCreationRequest.WorkUnitId.Value);
-                        workUnit = new WorkUnit
-                        {
-                            Id = workUnitResponse.Id,
-                            Name = workUnitResponse.Name,
-                        };
+                        workUnit = _container.Mappers.WorkUnitMapper.Map(workUnitResponse);
                     }
 
                     var workType = new WorkType
