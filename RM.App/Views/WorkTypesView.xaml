@@ -25,7 +25,11 @@
                 <MenuItem   Header="Создать вид работ" 
                             ToolTip="Создает новый вид работ"
                             Command="{Binding CreateWorkTypeCommand}"/>
-                
+
+                <MenuItem   Header="Редактировать вид работ" 
+                            ToolTip="Редактирует выбранный вид работ"
+                            Command="{Binding EditWorkTypeCommand}"/>
+
                 <MenuItem   Header="Удалить вид работ" 
                             ToolTip="Удаляет выбранный вид работ"
                             Command="{Binding DeleteWorkTypeCommand}"/>
@@ -62,6 +66,20 @@
                                     Margin="0,-2,0,0"/>
                         
                         <TextBlock  Text="Создать вид работ" 
+                                    VerticalAlignment="Center" 
+                                    Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Command="{Binding EditWorkTypeCommand}" 
+                        ToolTip="Редактирует выбранный вид работ">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock  Text="&#x270E;"
+                                    FontSize="10"
+                                    VerticalAlignment="Center"
+                                    Margin="0,-2,0,0"/>
+
+                        <TextBlock  Text="Редактировать вид работ" 
                                     VerticalAlignment="Center" 
                                     Margin="4,0,0,0"/>
                     </StackPanel>
@@ -107,6 +125,10 @@
                     <MenuItem   Header="Создать вид работ" 
                                 Command="{Binding CreateWorkTypeCommand}" 
                                 ToolTip="Создает новый вид работ"/>
+
+                    <MenuItem   Header="Редактировать вид работ" 
+                                Command="{Binding  EditWorkTypeCommand}" 
+                                ToolTip="Редактирует выбранный вид работ"/>
 
                     <MenuItem   Header="Удалить вид работ" 
                                 Command="{Binding DeleteWorkTypeCommand}" 

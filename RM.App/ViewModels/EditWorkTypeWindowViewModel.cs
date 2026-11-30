@@ -9,6 +9,7 @@ using RM.App.Models;
 using RM.App.Views;
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace RM.App.ViewModels
 {
@@ -20,7 +21,6 @@ namespace RM.App.ViewModels
         private readonly IWorkUnitService _workUnitService;
         private readonly INotificationService _notificationService;
         private readonly IMapper<WorkUnitResponse, WorkUnit> _workUnitMapper;
-        private readonly WorkUnit _emptyWorkUnit;
 
         /// <summary>
         /// Событие запроса на закрытие диалогово окна.
@@ -64,21 +64,34 @@ namespace RM.App.ViewModels
         public WorkUnit SelectedWorkUnit
         {
             get => GetValue<WorkUnit>();
-            set => SetValue(value);
+            set
+            {
+                SetValue(value);
+                ClearWorkUnitCommand?.RaiseCanExecuteChanged();
+            }
         }
 
         /// <summary>
-        /// Получает итоговую единицу работ для сохранения.
+        /// Получает или задает ИД единицы работ, которую необходимо выбрать после загрузки списка.
         /// </summary>
-        /// <value>Итоговая единица работ для сохранения.</value>
-        public WorkUnit ResultWorkUnit => SelectedWorkUnit == _emptyWorkUnit
-            ? null : SelectedWorkUnit;
+        /// <value>ИД единицы работ либо <see langword="null"/>, когда единица работ не указана.</value>
+        /// <remarks>
+        /// Устанавливается до отображения окна. Выбор применяется именно после загрузки списка,
+        /// так как ComboBox отображает выбранное значение только когда элемент присутствует в <see cref="WorkUnits"/>.
+        /// </remarks>
+        public short? InitialWorkUnitId { get; set; }
 
         /// <summary>
         /// Получает команду перезагрузки списка единиц работ из сервиса.
         /// </summary>
         /// <value>Команда перезагрузки списка единиц работ.</value>
         public RelayCommand ReloadWorkUnitsCommand { get; }
+
+        /// <summary>
+        /// Получает команду очистки выбранной единицы работ.
+        /// </summary>
+        /// <value>Команда очистки.</value>
+        public RelayCommand ClearWorkUnitCommand { get; }
 
         /// <summary>
         /// Получает команду сохранения вида работ.
@@ -107,12 +120,11 @@ namespace RM.App.ViewModels
 
             DialogMode = dialogMode;
             WorkUnits = new ObservableCollection<WorkUnit>();
-            _emptyWorkUnit = new WorkUnit
-            {
-                Name = "не указана"
-            };
+            InitialWorkUnitId = null;
 
             ReloadWorkUnitsCommand = new RelayCommand(ExecuteReloadWorkUnits);
+            ClearWorkUnitCommand = new RelayCommand(ExecuteClearWorkUnit,
+                CanExecuteClearWorkUnit);
             SaveWorkTypeCommand = new RelayCommand(ExecuteSaveWorkType);
         }
 
@@ -126,14 +138,14 @@ namespace RM.App.ViewModels
 
                 WorkUnits.Clear();
 
-                WorkUnits.Add(_emptyWorkUnit);
-
                 foreach (var item in workUnitDtos)
                 {
                     var workUnit = _workUnitMapper.Map(item);
 
                     WorkUnits.Add(workUnit);
                 }
+
+                SelectInitialWorkUnit();
             }
             catch
             {
@@ -147,6 +159,30 @@ namespace RM.App.ViewModels
                 IsLoading = false;
             }
         }
+
+        /// <summary>
+        /// Устанавливает выбранную единицу работ после заполнения списка.
+        /// </summary>
+        /// <remarks>
+        /// ComboBox отображает выбранное значение только когда элемент присутствует в <see cref="WorkUnits"/>.
+        /// Так как единица работ, пришедшая из <see cref="WorkTypesViewModel"/>, — другой экземпляр,
+        /// поиск выполняется по <see cref="WorkUnit.Id"/>.
+        /// </remarks>
+        private void SelectInitialWorkUnit()
+        {
+            if (!InitialWorkUnitId.HasValue)
+            {
+                SelectedWorkUnit = null;
+                return;
+            }
+
+            SelectedWorkUnit = WorkUnits.FirstOrDefault(wu => wu.Id == InitialWorkUnitId.Value);
+        }
+
+        private void ExecuteClearWorkUnit(object obj) => SelectedWorkUnit = null;
+
+        private bool CanExecuteClearWorkUnit(object obj) => SelectedWorkUnit != null;
+
         private void ExecuteSaveWorkType(object obj)
         {
             if (string.IsNullOrWhiteSpace(WorkTypeName))

@@ -8,6 +8,7 @@ using RM.App.Models;
 using RM.App.Views;
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace RM.App.ViewModels
 {
@@ -35,6 +36,7 @@ namespace RM.App.ViewModels
             {
                 SetValue(value);
                 DeleteWorkTypeCommand?.RaiseCanExecuteChanged();
+                EditWorkTypeCommand?.RaiseCanExecuteChanged();
             }
         }
 
@@ -49,6 +51,12 @@ namespace RM.App.ViewModels
         /// </summary>
         /// <value>Команда создания вида работ.</value>
         public RelayCommand CreateWorkTypeCommand { get; }
+
+        /// <summary>
+        /// Получает команду редактирования вида работ.
+        /// </summary>
+        /// <value>Команда редактирования вида работ.</value>
+        public RelayCommand EditWorkTypeCommand { get; }
 
         /// <summary>
         /// Получает команду удаления вида работ.
@@ -71,6 +79,8 @@ namespace RM.App.ViewModels
             CreateWorkTypeCommand = new RelayCommand(ExecuteCreateWorkType);
             DeleteWorkTypeCommand = new RelayCommand(ExecuteDeleteWorkType,
                 CanExecuteDeleteWorkType);
+            EditWorkTypeCommand = new RelayCommand(ExecuteEditWorkType,
+                CanExecuteEditWorkType);
         }
 
         private async void ExecuteReloadWorkTypes(object obj)
@@ -116,7 +126,7 @@ namespace RM.App.ViewModels
                     var workTypeCreationRequest = new WorkTypeCreationRequest
                     {
                         Name = viewModel.WorkTypeName,
-                        WorkUnitId = viewModel.ResultWorkUnit?.Id
+                        WorkUnitId = viewModel.SelectedWorkUnit?.Id
                     };
 
                     var workTypeId = await _container.Services.WorkTypeService.CreateAsync(
@@ -156,6 +166,69 @@ namespace RM.App.ViewModels
             }
         }
 
+        private async void ExecuteEditWorkType(object obj)
+        {
+            var viewModel = _container.Factories.EditWorkTypeWindowViewModelFactory.Create(DialogMode.Edit);
+            viewModel.WorkTypeName = SelectedWorkType.Name;
+            viewModel.InitialWorkUnitId = SelectedWorkType.WorkUnit?.Id;
+
+            if (_container.Services.DialogService.Show(viewModel) == DialogResult.Confirmed)
+            {
+                IsLoading = true;
+
+                try
+                {
+                    var workTypeUpdateRequest = new WorkTypeUpdationRequest
+                    {
+                        Id = SelectedWorkType.Id,
+                        Name = viewModel.WorkTypeName,
+                        WorkUnitId = viewModel.SelectedWorkUnit?.Id
+                    };
+
+                    await _container.Services.WorkTypeService.UpdateAsync(
+                        workTypeUpdateRequest);
+
+                    WorkUnit workUnit = null;
+
+                    if (workTypeUpdateRequest.WorkUnitId != null)
+                    {
+                        var workUnitResponse = await _container.Services.WorkUnitService.GetByIdAsync(
+                            workTypeUpdateRequest.WorkUnitId.Value);
+
+                        workUnit = _container.Mappers.WorkUnitMapper.Map(workUnitResponse);
+                    }
+
+                    var workType = new WorkType
+                    {
+                        Id = workTypeUpdateRequest.Id,
+                        Name = workTypeUpdateRequest.Name,
+                        WorkUnit = workUnit
+                    };
+
+                    var workTypeUpdated = WorkTypes.FirstOrDefault(wt => wt.Id == workTypeUpdateRequest.Id);
+
+                    if (workTypeUpdated != null)
+                    {
+                        workTypeUpdated.Name = workType.Name;
+                        workTypeUpdated.WorkUnit = workType.WorkUnit;
+                    }
+                }
+                catch
+                {
+                    _container.Services.NotificationService.Show(
+                        "Не удалось отредактировать вид работ. Попробуйте повторить позже.",
+                        "Ошибка при редактировании вида работ",
+                        icon: NotificationIcon.Error);
+                }
+                finally
+                {
+                    IsLoading = false;
+                }
+            }
+
+        }
+
+        private bool CanExecuteEditWorkType(object obj) => SelectedWorkType != null;
         private async void ExecuteDeleteWorkType(object obj)
         {
             if (_container.Services.NotificationService.Show(
