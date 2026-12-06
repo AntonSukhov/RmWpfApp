@@ -3,13 +3,82 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:i="clr-namespace:Infrastructure.Wpf.Interactivity;assembly=Infrastructure.Wpf"
         xmlns:vm="clr-namespace:RM.App.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:PerformersViewModel, IsDesignTimeCreatable=False}" 
-        Height="450" 
-        Width="800">
+        d:DesignHeight="450"
+        d:DesignWidth="800"
+        Loaded="OnLoaded">
     <Grid>
-        <TextBlock HorizontalAlignment="Left" Margin="102,115,0,0" TextWrapping="Wrap" Text="Performers" VerticalAlignment="Top"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0">
+            <MenuItem Header="Действия">
+                <MenuItem   Header="Обновить список исполнителей"
+                            ToolTip="Получить актуальных исполнителей договоров из сервиса"
+                            Command="{Binding ReloadPerformersCommand}"/>
+            </MenuItem>
+            <MenuItem Header="Окно"/>
+            <MenuItem Header="Справка">
+                <MenuItem Header="О модуле"/>
+            </MenuItem>
+        </Menu>
+
+        <ToolBarTray Grid.Row="1">
+            <ToolBar>
+                <Button Command="{Binding ReloadPerformersCommand}"
+                        ToolTip="Получить актуальных исполнителей договоров из сервиса">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⟳"
+                                   FontSize="16"
+                                   VerticalAlignment="Center"
+                                   Margin="0,-2,0,0"/>
+                        <TextBlock Text="Обновить список"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </ToolBar>
+        </ToolBarTray>
+
+        <DataGrid Grid.Row="2"
+                  IsReadOnly="True"
+                  SelectionMode="Extended"
+                  SelectionUnit="FullRow"
+                  i:LoadingAdornerHelper.IsLoading="{Binding IsLoading}"
+                  ItemsSource="{Binding Performers, Mode=OneWay}"
+                  AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ИД исполнителя" Binding="{Binding Id}"/>
+                <DataGridTextColumn Header="Фамилия" Binding="{Binding Surname}"/>
+                <DataGridTextColumn Header="Имя" Binding="{Binding Name}"/>
+                <DataGridTextColumn Header="Отчество" Binding="{Binding Patronymic}"/>
+                <DataGridTextColumn Header="Пол" Binding="{Binding Gender}"/>
+                <DataGridTextColumn Header="СНИЛС" Binding="{Binding Snils}"/>
+                <DataGridTextColumn Header="ИНН" Binding="{Binding Inn}"/>
+                <DataGridTextColumn Header="Номер паспорта" Binding="{Binding PassportNumber}"/>
+            </DataGrid.Columns>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem   Header="Обновить список"
+                                Command="{Binding ReloadPerformersCommand}"
+                                ToolTip="Получить актуальных исполнителей договоров из сервиса"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+
+        </DataGrid>
+
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock Text="{Binding Performers.Count, Mode=OneWay, StringFormat='Количество строк: {0}'}"/>
+            </StatusBarItem>
+        </StatusBar>
 
     </Grid>
 </UserControl>

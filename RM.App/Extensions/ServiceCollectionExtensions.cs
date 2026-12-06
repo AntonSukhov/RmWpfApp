@@ -167,6 +167,10 @@ namespace RM.App.Extensions
             services.AddSingleton<Dependencies.WorkTypes.Mappers>();
             services.AddSingleton<Dependencies.WorkTypes.Container>();
 
+            services.AddSingleton<Dependencies.Performers.Services>();
+            services.AddSingleton<Dependencies.Performers.Mappers>();
+            services.AddSingleton<Dependencies.Performers.Container>();
+
             return services;
         }
 
@@ -208,7 +212,8 @@ namespace RM.App.Extensions
         {
             services.AddAutoMapper(config => { },
                 typeof(WorkUnitMappingProfile),
-                typeof(WorkTypeMappingProfile));
+                typeof(WorkTypeMappingProfile),
+                typeof(PerformerMappingProfile));
 
             services.AddSingleton(typeof(IMapper<,>), typeof(Mapper<,>));
 

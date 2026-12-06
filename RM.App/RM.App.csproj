@@ -56,6 +56,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Dependencies\Performers\Container.cs" />
+    <Compile Include="Dependencies\Performers\Mappers.cs" />
+    <Compile Include="Dependencies\Performers\Services.cs" />
     <Compile Include="Dependencies\WorkTypes\Container.cs" />
     <Compile Include="Dependencies\WorkTypes\Factories.cs" />
     <Compile Include="Dependencies\WorkTypes\Mappers.cs" />
@@ -72,8 +75,10 @@
     <Compile Include="Factories\IWorkUnitsViewModelFactory.cs" />
     <Compile Include="Factories\WorkUnitsViewModelFactory.cs" />
     <Compile Include="Enums\DialogMode.cs" />
+    <Compile Include="Mapping\Profiles\PerformerMappingProfile.cs" />
     <Compile Include="Mapping\Profiles\WorkTypeMappingProfile.cs" />
     <Compile Include="Mapping\Profiles\WorkUnitMappingProfile.cs" />
+    <Compile Include="Models\Performer.cs" />
     <Compile Include="Models\WorkType.cs" />
     <Compile Include="Models\WorkUnit.cs" />
     <Compile Include="ViewModels\EditWorkTypeWindowViewModel.cs" />

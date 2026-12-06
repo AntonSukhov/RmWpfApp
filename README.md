@@ -1,6 +1,6 @@
 # RmWpfApp
 
-WPF-приложение (**.NET Framework 4.8**, C#), построенное по паттерну **MVVM** с внедрением зависимостей через **Microsoft.Extensions.DependencyInjection**, для просмотра и управления **справочниками**: единицы работ, виды работ и исполнители договоров. Для видов работ реализованы сценарии создания и удаления записей; создание выполняется через модальное диалоговое окно.
+WPF-приложение (**.NET Framework 4.8**, C#), построенное по паттерну **MVVM** с внедрением зависимостей через **Microsoft.Extensions.DependencyInjection**, для просмотра и управления **справочниками**: единицы работ, виды работ и исполнители договоров. Для видов работ реализованы сценарии создания, редактирования и удаления записей; изменение выполняется через модальное диалоговое окно. Справочник исполнителей договоров пока реализует только отображение (чтение) списка.
 
 ---
 
@@ -41,14 +41,14 @@ flowchart TB
     end
 
     subgraph Models ["Слой моделей"]
-        ModelsLayer["Models<br/>(WorkUnit, WorkType)"]
+        ModelsLayer["Models<br/>(WorkUnit, WorkType, Performer)"]
     end
 
     subgraph Infrastructure ["Инфраструктура"]
         DI["ServiceCollectionExtensions<br/>(DI-контейнер)"]
         Factories["Factories<br/>(ViewModelFactory-и)"]
-        Containers["Dependencies<br/>(Container, Services,<br/>Factories, Mappers)"]
-        Mapping["Mapping<br/>(WorkUnitMappingProfile,<br/>WorkTypeMappingProfile)<br/>IMapper"]
+        Containers["Dependencies<br/>(WorkTypes, Performers:<br/>Container, Services,<br/>Factories, Mappers)"]
+        Mapping["Mapping<br/>(WorkUnitMappingProfile,<br/>WorkTypeMappingProfile,<br/>PerformerMappingProfile)<br/>IMapper"]
         Common["Common<br/>(Infrastructure.MvvmBase,<br/>Infrastructure.Wpf,<br/>Infrastructure.Foundation)"]
     end
 
@@ -78,7 +78,7 @@ flowchart TB
 |---|---|
 | Разделение ответственности | `View` (только UI) / `ViewModel` (презентационная логика) / `Model` (данные) / `Service` (API и UI-обёртки) |
 | Инверсия зависимостей | ViewModels зависят от `IWindowService`, `IRegionService`, `IDialogService`, `INotificationService`, `IWorkUnitService` и др. — не от реализаций |
-| Группировка зависимостей | При большом числе внедряемых объектов ViewModel получает `Container` (`Dependencies/<Модуль>/`) c `Services`, `Factories`, `Mappers` — пример: `WorkTypesViewModel` |
+| Группировка зависимостей | ViewModel модуля, работающего с API-сервисом и маппером, получает `Container` (`Dependencies/<Модуль>/`) c `Services`, `Factories`, `Mappers` — примеры: `WorkTypesViewModel`, `PerformersViewModel` |
 | Composition Root | Все привязки «интерфейс → реализация» в `Extensions/ServiceCollectionExtensions.cs` |
 | Тестируемость | ViewModels не содержат прямых вызовов UI-типов WPF, что позволяет покрывать их юнит-тестами с моками |
 | Наблюдаемые привязки | `NotifyPropertyChangedBase`, `NotifyPropertyChangedValueStoreBase` и `LoadingViewModelBase` генерируют `PropertyChanged` для data binding |
@@ -96,6 +96,10 @@ RmWpfApp/
     ├── App.config           # Конфигурация (appSettings: RmWebApiBaseUrl)
     ├── RM.App.csproj        # Проект (net48, WPF, PackageReference)
     ├── Dependencies/
+    │   ├── Performers/
+    │   │   ├── Container.cs             # Контейнер зависимостей модуля
+    │   │   ├── Services.cs              # Группа сервисов
+    │   │   └── Mappers.cs               # Группа мапперов
     │   └── WorkTypes/
     │       ├── Container.cs             # Контейнер зависимостей модуля
     │       ├── Services.cs              # Группа сервисов
@@ -119,10 +123,12 @@ RmWpfApp/
     ├── Mapping/
     │   └── Profiles/
     │       ├── WorkUnitMappingProfile.cs  # AutoMapper
-    │       └── WorkTypeMappingProfile.cs  # AutoMapper
+    │       ├── WorkTypeMappingProfile.cs  # AutoMapper
+    │       └── PerformerMappingProfile.cs # AutoMapper
     ├── Models/
     │   ├── WorkUnit.cs
-    │   └── WorkType.cs
+    │   ├── WorkType.cs
+    │   └── Performer.cs
     ├── ViewModels/
     │   ├── ApplicationWindowViewModel.cs
     │   ├── WorkUnitsViewModel.cs
@@ -145,12 +151,12 @@ RmWpfApp/
 | `App.xaml.cs` | Точка входа | Строит `IServiceCollection`, собирает `ServiceProvider`, создаёт главное окно и запускает приложение |
 | `Views/` | View | WPF-окна и пользовательские элементы (`ApplicationWindow` — главное окно с Menu/ToolBar/TabControl, `WorkUnitsView`, `WorkTypesView`, `PerformersView` — UserControl для вкладок, `AboutWindow` — модальное окно «О программе», `EditWorkTypeWindow` — модальное окно создания/редактирования вида работ) |
 | `ViewModels/` | ViewModel | Презентационная логика (`ApplicationWindowViewModel`, `WorkUnitsViewModel`, `WorkTypesViewModel`, `EditWorkTypeWindowViewModel`, `PerformersViewModel`, `AboutWindowViewModel`), выставляют `RelayCommand` |
-| `Models/` | Model | Доменные данные (`WorkUnit`: Id, Name; `WorkType`: Id, Name, WorkUnit) |
+| `Models/` | Model | Доменные данные (`WorkUnit`: Id, Name; `WorkType`: Id, Name, WorkUnit; `Performer`: Id, EntityId, Surname, Name, Patronymic, Gender, Snils, Inn, PassportNumber) |
 | `Enums/` | Model | Вспомогательные перечисления (`DialogMode`: `Create` / `Edit`) |
 | `Factories/` | Инфраструктура | `I*ViewModelFactory` / `*ViewModelFactory` — создают ViewModels из DI-scope |
-| `Dependencies/` | Инфраструктура | Контейнеры зависимостей по модулям (`Dependencies/WorkTypes`): группируют `Services`, `Factories` и `Mappers`, чтобы передать ViewModel одним параметром |
+| `Dependencies/` | Инфраструктура | Контейнеры зависимостей по модулям (`Dependencies/WorkTypes`, `Dependencies/Performers`): группируют `Services`, `Factories` и `Mappers`, чтобы передать ViewModel одним параметром |
 | `Extensions/` | Инфраструктура | `ServiceCollectionExtensions` — DI-регистрации (API-клиенты, сервисы, UI-объекты, конфигурации, контейнеры зависимостей, ViewModel-фабрики, AutoMapper) |
-| `Mapping/` | Инфраструктура | AutoMapper-профили `WorkUnitMappingProfile` (`WorkUnitResponse` → `WorkUnit`) и `WorkTypeMappingProfile` (`WorkTypeResponse` → `WorkType`) |
+| `Mapping/` | Инфраструктура | AutoMapper-профили `WorkUnitMappingProfile` (`WorkUnitResponse` → `WorkUnit`), `WorkTypeMappingProfile` (`WorkTypeResponse` → `WorkType`) и `PerformerMappingProfile` (`PerformerResponse` → `Performer`) |
 
 ### Базовые классы (Infrastructure.MvvmBase)
 
@@ -172,9 +178,9 @@ flowchart TD
     App["App.xaml.cs<br/>(точка входа)"]
     Views["Views<br/>(ApplicationWindow,<br/>WorkUnitsView, WorkTypesView,<br/>PerformersView, AboutWindow,<br/>EditWorkTypeWindow)"]
     ViewModels["ViewModels<br/>(ApplicationWindowViewModel,<br/>WorkUnitsViewModel,<br/>WorkTypesViewModel,<br/>EditWorkTypeWindowViewModel,<br/>PerformersViewModel,<br/>AboutWindowViewModel)"]
-    Models["Models<br/>(WorkUnit, WorkType)"]
+    Models["Models<br/>(WorkUnit, WorkType, Performer)"]
     Factories["Factories<br/>(I*ViewModelFactory)"]
-    Containers["Dependencies<br/>(Container, Services,<br/>Factories, Mappers)"]
+    Containers["Dependencies<br/>(WorkTypes, Performers:<br/>Container, Services,<br/>Factories, Mappers)"]
     Services["Services<br/>(реализации)"]
     ServiceAbstractions["Интерфейсы сервисов<br/>(IWindowService, IRegionService,<br/>IDialogService, INotificationService,<br/>IWorkUnitService,<br/>IWorkTypeService,<br/>IPerformerService)"]
     Common["Common<br/>(Infrastructure.MvvmBase,<br/>Infrastructure.Wpf,<br/>Infrastructure.Foundation)"]
@@ -208,7 +214,7 @@ flowchart TD
 
 ## Диаграмма классов домена
 
-Сквозной путь данных: `IWorkUnitService` / `IWorkTypeService` (API) → `WorkUnit` / `WorkType` → `WorkUnitsViewModel` / `WorkTypesViewModel` → привязка данных → `WorkUnitsView` / `WorkTypesView`. ViewModel не обращается к UI-типам WPF напрямую.
+Сквозной путь данных: `IWorkUnitService` / `IWorkTypeService` / `IPerformerService` (API) → `WorkUnit` / `WorkType` / `Performer` → `WorkUnitsViewModel` / `WorkTypesViewModel` / `PerformersViewModel` → привязка данных → `WorkUnitsView` / `WorkTypesView` / `PerformersView`. ViewModel не обращается к UI-типам WPF напрямую.
 
 ```mermaid
 classDiagram
@@ -227,7 +233,9 @@ classDiagram
     }
     class IPerformerService {
         <<interface>>
-        +GetAllAsync() Task~IList~PerformerResponse~~
+        +GetAllAsync(PageOptionsRequest) Task~IReadOnlyCollection~PerformerResponse~~
+        +GetByIdAsync(Guid) Task~PerformerResponse~
+        +DeleteAsync(Guid) Task
     }
 
     class INotificationService {
@@ -275,6 +283,17 @@ class WorkUnit {
         +Id : Guid
         +Name : string
         +WorkUnit : WorkUnit
+    }
+    class Performer {
+        +Id : Guid
+        +EntityId : Guid
+        +Surname : string
+        +Name : string
+        +Patronymic : string
+        +Gender : string
+        +Snils : string
+        +Inn : string
+        +PassportNumber : string
     }
 
     class ApplicationWindowViewModel {
@@ -331,6 +350,10 @@ class WorkUnit {
     }
 
     class PerformersViewModel {
+        -_container : Container
+        +Performers : ObservableCollection~Performer~
+        +ReloadPerformersCommand : RelayCommand
+        -ExecuteReloadPerformers(obj)
     }
 
     class AboutWindowViewModel {
@@ -373,6 +396,7 @@ class WorkUnit {
         +Create() PerformersViewModel
     }
     class PerformersViewModelFactory {
+        -_container : Container
         +Create() PerformersViewModel
     }
 
@@ -423,6 +447,7 @@ class WorkUnit {
     }
     class PerformersView {
         <<UserControl>>
+        +OnLoaded()
     }
     class AboutWindow {
         <<Window>>
@@ -431,12 +456,13 @@ class WorkUnit {
     NotifyPropertyChangedBase <|-- NotifyPropertyChangedValueStoreBase
     NotifyPropertyChangedValueStoreBase <|-- WorkUnit
     NotifyPropertyChangedValueStoreBase <|-- WorkType
+    NotifyPropertyChangedValueStoreBase <|-- Performer
     NotifyPropertyChangedValueStoreBase <|-- AboutWindowViewModel
-    NotifyPropertyChangedBase <|-- PerformersViewModel
     NotifyPropertyChangedValueStoreBase <|-- ApplicationWindowViewModel
     LoadingViewModelBase <|-- WorkUnitsViewModel
     LoadingViewModelBase <|-- WorkTypesViewModel
     LoadingViewModelBase <|-- EditWorkTypeWindowViewModel
+    LoadingViewModelBase <|-- PerformersViewModel
 
     IWorkUnitService <|.. WorkUnitService
     IWorkTypeService <|.. WorkTypeService
@@ -455,6 +481,7 @@ class WorkUnit {
     WorkUnitsViewModelFactory --> IMapper : внедряет
     WorkUnitsViewModelFactory --> INotificationService : внедряет
     WorkTypesViewModelFactory --> Container : внедряет
+    PerformersViewModelFactory --> Container : внедряет
     EditWorkTypeWindowViewModelFactory --> IWorkUnitService : внедряет
     EditWorkTypeWindowViewModelFactory --> INotificationService : внедряет
 
@@ -464,6 +491,8 @@ class WorkUnit {
     WorkUnitsViewModel --> WorkUnit : ObservableCollection
     WorkTypesViewModel --> Container : зависит от
     WorkTypesViewModel --> WorkType : ObservableCollection
+    PerformersViewModel --> Container : зависит от
+    PerformersViewModel --> Performer : ObservableCollection
     EditWorkTypeWindowViewModel --> IWorkUnitService : зависит от
     EditWorkTypeWindowViewModel --> INotificationService : зависит от
     EditWorkTypeWindowViewModel --> IMapper~WorkUnitResponse,WorkUnit~ : зависит от
@@ -476,6 +505,7 @@ class WorkUnit {
     ApplicationWindowViewModel --> IAboutWindowViewModelFactory : зависит от
 
     WorkTypesViewModelFactory --> WorkTypesViewModel : создаёт
+    PerformersViewModelFactory --> PerformersViewModel : создаёт
     EditWorkTypeWindowViewModelFactory --> EditWorkTypeWindowViewModel : создаёт
 
     Container --> Factories : содержит
@@ -484,6 +514,7 @@ class WorkUnit {
 
     WorkUnitsView --> WorkUnitsViewModel : привязка данных
     WorkTypesView --> WorkTypesViewModel : привязка данных
+    PerformersView --> PerformersViewModel : привязка данных
     EditWorkTypeWindow --> EditWorkTypeWindowViewModel : привязка данных
     ApplicationWindow --> ApplicationWindowViewModel : привязка данных
     AboutWindow --> AboutWindowViewModel : привязка данных
@@ -502,10 +533,12 @@ class WorkUnit {
     style IAboutWindowViewModelFactory fill:#70ad47,color:#fff
     style WorkUnit fill:#ed7d31
     style WorkType fill:#ed7d31
+    style Performer fill:#ed7d31
     style ApplicationWindowViewModel fill:#ed7d31
     style WorkUnitsViewModel fill:#ed7d31
     style WorkTypesViewModel fill:#ed7d31
     style EditWorkTypeWindowViewModel fill:#ed7d31
+    style PerformersViewModel fill:#ed7d31
 ```
 
 ---
@@ -524,7 +557,7 @@ flowchart LR
     Services --> RegContainers["RegisterDependencyContainers<br/>(Container, Services,<br/>Factories, Mappers)"]
     Services --> RegFactories["RegisterFactories<br/>(*ViewModelFactory)"]
     Services --> RegVM["RegisterViewModels<br/>(ApplicationWindowViewModel,<br/>AboutWindowViewModel)"]
-    Services --> RegMapping["RegisterAutoMapperProfiles<br/>(WorkUnitMappingProfile,<br/>WorkTypeMappingProfile,<br/>IMapper)"]
+    Services --> RegMapping["RegisterAutoMapperProfiles<br/>(WorkUnitMappingProfile,<br/>WorkTypeMappingProfile,<br/>PerformerMappingProfile,<br/>IMapper)"]
     RegFactories --> Resolve["Resolve все зависимости<br/>из контейнера"]
     Resolve --> MainWindow["ApplicationWindow +<br/>ApplicationWindowViewModel"]
 ```
@@ -537,10 +570,10 @@ flowchart LR
 | `RegisterServices` | `IWorkTypeService → WorkTypeService`, `IWorkUnitService → WorkUnitService`, `IPerformerService → PerformerService`, `INotificationService → MessageBoxNotificationService`, `IDialogService → DialogService`, `IWindowService → WindowService`, `IRegionService → RegionService` | Transient / Singleton |
 | `RegisterUiObjects` | `ApplicationWindow`, `AboutWindow`, `EditWorkTypeWindow`, `WorkUnitsView`, `WorkTypesView`, `PerformersView` | Singleton / Transient |
 | `RegisterUiConfigurations` | `Dictionary<Type, WindowConfiguration>`, `Dictionary<Type, RegionItemConfiguration>`, `Dictionary<Type, DialogConfiguration>` | Singleton |
-| `RegisterDependencyContainers` | `WorkTypes.Services`, `WorkTypes.Factories`, `WorkTypes.Mappers`, `WorkTypes.Container` | Singleton |
+| `RegisterDependencyContainers` | `WorkTypes.Services`, `WorkTypes.Factories`, `WorkTypes.Mappers`, `WorkTypes.Container`, `Performers.Services`, `Performers.Mappers`, `Performers.Container` | Singleton |
 | `RegisterViewModels` | `ApplicationWindowViewModel`, `AboutWindowViewModel` | Singleton / Transient |
 | `RegisterFactories` | `IWorkUnitsViewModelFactory → WorkUnitsViewModelFactory`, `IWorkTypesViewModelFactory → WorkTypesViewModelFactory`, `IEditWorkTypeWindowViewModelFactory → EditWorkTypeWindowViewModelFactory`, `IPerformersViewModelFactory → PerformersViewModelFactory`, `IAboutWindowViewModelFactory → AboutWindowViewModelFactory` | Singleton |
-| `RegisterAutoMapperProfiles` | `WorkUnitMappingProfile`, `WorkTypeMappingProfile`, `IMapper<,> → Mapper<,>` | Singleton |
+| `RegisterAutoMapperProfiles` | `WorkUnitMappingProfile`, `WorkTypeMappingProfile`, `PerformerMappingProfile`, `IMapper<,> → Mapper<,>` | Singleton |
 
 ### Соглашение по добавлению нового ViewModel-модуля
 
@@ -567,7 +600,7 @@ msbuild RM.App.sln /p:Configuration=Debug
 RM.App\bin\Debug\RM.App.exe
 ```
 
-Приложение открывает главное окно **«Рабочее место сотрудника»** (`ApplicationWindow`). Пункты меню **«Модули → Модуль работы с ГПД → Справочник единиц работ / Справочник видов работ / Справочник исполнителей»**, а также соответствующие кнопки на панели инструментов открывают справочники во вкладках `TabControl` (заголовки вкладок задаются в `RegionItemConfiguration`: «Единицы работ», «Виды работ», «Исполнители договоров»). Выбор вкладки загружает данные из REST API (базовый URL задаётся в `App.config` как `RmWebApiBaseUrl`). Кнопка **«Закрыть»** закрывает все открытые вкладки. Пункт меню **«Справка → О программе»** открывает модальное окно «О программе». В справочнике видов работ команда **«Создать вид работ»** (меню «Действия», панель инструментов и контекстное меню таблицы) открывает модальное окно `EditWorkTypeWindow`; после сохранения новый вид работ добавляется в таблицу. Команда **«Удалить вид работ»** удаляет выделенную строку после подтверждения.
+Приложение открывает главное окно **«Рабочее место сотрудника»** (`ApplicationWindow`). Пункты меню **«Модули → Модуль работы с ГПД → Справочник единиц работ / Справочник видов работ / Справочник исполнителей»**, а также соответствующие кнопки на панели инструментов открывают справочники во вкладках `TabControl` (заголовки вкладок задаются в `RegionItemConfiguration`: «Единицы работ», «Виды работ», «Исполнители договоров»). Выбор вкладки загружает данные из REST API (базовый URL задаётся в `App.config` как `RmWebApiBaseUrl`). Кнопка **«Закрыть»** закрывает все открытые вкладки. Пункт меню **«Справка → О программе»** открывает модальное окно «О программе». В справочнике видов работ команды **«Создать вид работ»**, **«Редактировать вид работ»** и **«Удалить вид работ»** (меню «Действия», панель инструментов и контекстное меню таблицы) открывают модальное окно `EditWorkTypeWindow` или запрашивают подтверждение; после сохранения запись добавляется/обновляется в таблице. Справочник исполнителей договоров пока реализует только отображение (чтение) списка: команда **«Обновить список исполнителей»** перезагружает данные из API.
 
 ### NuGet-пакеты
 
@@ -577,22 +610,23 @@ RM.App\bin\Debug\RM.App.exe
 | `Infrastructure.Mapping.AutoMapper` | 2.0.0 | Обёртка AutoMapper для DI |
 | `Infrastructure.MvvmBase` | 1.0.0 | Базовые классы MVVM (NotifyPropertyChangedBase, LoadingViewModelBase, RelayCommand) |
 | `Infrastructure.Wpf` | 1.1.0 | WPF-сервисы (IWindowService, IRegionService, INotificationService) |
-| `RM.Api` | 2.1.0 | API-клиенты, DTO и сервисы |
+| `RM.Api` | 2.2.0 | API-клиенты, DTO и сервисы |
 
 ---
 
 ## Известные особенности
 
-- `WorkTypesViewModel` и `WorkUnitsViewModel` используют AutoMapper (`IMapper<WorkTypeResponse, WorkType>` и `IMapper<WorkUnitResponse, WorkUnit>` соответственно); `WorkTypeMappingProfile` и `WorkUnitMappingProfile` зарегистрированы в `RegisterAutoMapperProfiles()`.
-- `WorkTypesViewModel` получает зависимости одним параметром — `Dependencies.WorkTypes.Container`, так как число внедряемых объектов больше пяти. `WorkUnitsViewModel` по-прежнему принимает зависимости напрямую (их три).
+- `WorkTypesViewModel`, `WorkUnitsViewModel` и `PerformersViewModel` используют AutoMapper; профили `WorkTypeMappingProfile`, `WorkUnitMappingProfile` и `PerformerMappingProfile` зарегистрированы в `RegisterAutoMapperProfiles()`.
+- `WorkTypesViewModel` и `PerformersViewModel` получают зависимости одним параметром — `Container` (`Dependencies.WorkTypes.Container` и `Dependencies.Performers.Container` соответственно), так как число внедряемых объектов больше пяти. `WorkUnitsViewModel` принимает зависимости напрямую (их три).
 - `EditWorkTypeWindowViewModel` уведомляет View о закрытии через событие `RequestClose`. Подписка выполняется в `EditWorkTypeWindow.OnDataContextChanged`, а не в конструкторе, потому что `DialogService` присваивает `DataContext` уже после создания окна.
 - `EditWorkTypeWindowViewModel` добавляет в список единиц работ служебный элемент `_emptyWorkUnit` («не указана»), а наружу отдаёт `ResultWorkUnit` — `null`, если выбрана именно эта заглушка.
 - `EditWorkTypeWindowViewModel.ExecuteSaveWorkType` при пустом названии показывает уведомление и завершается без закрытия окна.
 - `WorkTypesViewModel.ExecuteCreateWorkType` после подтверждения диалога вызывает `IWorkTypeService.CreateAsync`, затем `IWorkUnitService.GetByIdAsync` (если единица выбрана), получает `WorkUnit` через `_container.Mappers.WorkUnitMapper` и добавляет новую запись в `WorkTypes` локально, без перезагрузки списка.
 - `WorkTypesViewModel.ExecuteDeleteWorkType` перед удалением запрашивает подтверждение через `INotificationService.Show(..., NotificationButton.YesNo, NotificationIcon.Question)`, затем вызывает `IWorkTypeService.DeleteAsync(SelectedWorkType.Id)` и удаляет строку из `WorkTypes` локально. Команда недоступна, когда `SelectedWorkType == null` (`CanExecuteDeleteWorkType`), а `SelectedWorkType` вызывает `RaiseCanExecuteChanged()` при каждом изменении.
-- `DialogMode.Edit` объявлен в перечислении и поддержан заголовком окна, но сценарий редактирования пока не вызывается из `WorkTypesViewModel` — используется только `DialogMode.Create`.
-- `PerformersViewModel` и `AboutWindowViewModel` — заглушки: не содержат бизнес-логики и не зависят от API-сервисов.
-- `PerformersViewModelFactory` и `AboutWindowViewModelFactory` не внедряют зависимости — просто создают `new`.
+- `WorkTypesViewModel.ExecuteEditWorkType` открывает `EditWorkTypeWindow` в режиме `DialogMode.Edit`, заполняет поля `WorkTypeName` и `SelectedWorkUnit` текущими значениями, после сохранения обновляет имя и единицу работ в коллекции `WorkTypes` локально.
+- `DialogMode.Edit` объявлен в перечислении и поддержан заголовком окна; сценарий редактирования вызывается из `WorkTypesViewModel.ExecuteEditWorkType`.
+- `PerformersViewModel` — полностью рабочий: наследник `LoadingViewModelBase`, получает зависимости через `Dependencies.Performers.Container`, загружает список через `IPerformerService.GetAllAsync`, отображает в `DataGrid` (Фамилия, Имя, Отчество, Пол, СНИЛС, ИНН, Номер паспорта). CRUD-операции не реализованы.
+- `PerformersViewModelFactory` внедряет `Container` и передаёт его в конструктор `PerformersViewModel`.
 - Базовый URL API (`RmWebApiBaseUrl`) задаётся в `App.config` и жёстко привязан к `https://192.168.122.1:5001/`; `HttpClient` создаётся с таймаутом 30 секунд, при отсутствии ключа бросается `InvalidOperationException`.
 - Тестовый проект отсутствует.
-- `WorkTypesView`, `WorkUnitsView` и `EditWorkTypeWindow` загружают данные автоматически при событии `Loaded` (`OnLoaded`).
+- `WorkTypesView`, `WorkUnitsView`, `PerformersView` и `EditWorkTypeWindow` загружают данные автоматически при событии `Loaded` (`OnLoaded`).
