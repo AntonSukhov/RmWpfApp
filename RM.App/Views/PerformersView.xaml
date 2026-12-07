@@ -23,6 +23,10 @@
                 <MenuItem   Header="Обновить список исполнителей"
                             ToolTip="Получить актуальных исполнителей договоров из сервиса"
                             Command="{Binding ReloadPerformersCommand}"/>
+
+                <MenuItem   Header="Удалить исполнителя"
+                            ToolTip="Удаляет выбранного исполнителя договоров"
+                            Command="{Binding DeletePerformerCommand}"/>
             </MenuItem>
             <MenuItem Header="Окно"/>
             <MenuItem Header="Справка">
@@ -44,6 +48,22 @@
                                    Margin="4,0,0,0"/>
                     </StackPanel>
                 </Button>
+
+                <Separator />
+
+                <Button Command="{Binding DeletePerformerCommand}"
+                        ToolTip="Удаляет выбранного исполнителя договоров">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock  Text="-"
+                                    FontSize="18"
+                                    VerticalAlignment="Center"
+                                    Margin="0,-2,0,0"/>
+
+                        <TextBlock  Text="Удалить исполнителя"
+                                    VerticalAlignment="Center"
+                                    Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
             </ToolBar>
         </ToolBarTray>
 
@@ -53,6 +73,7 @@
                   SelectionUnit="FullRow"
                   i:LoadingAdornerHelper.IsLoading="{Binding IsLoading}"
                   ItemsSource="{Binding Performers, Mode=OneWay}"
+                  SelectedItem="{Binding SelectedPerformer, Mode=TwoWay}"
                   AutoGenerateColumns="False">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ИД исполнителя" Binding="{Binding Id}"/>
@@ -69,6 +90,10 @@
                     <MenuItem   Header="Обновить список"
                                 Command="{Binding ReloadPerformersCommand}"
                                 ToolTip="Получить актуальных исполнителей договоров из сервиса"/>
+
+                    <MenuItem   Header="Удалить исполнителя"
+                                Command="{Binding DeletePerformerCommand}"
+                                ToolTip="Удаляет выбранного исполнителя договоров"/>
                 </ContextMenu>
             </DataGrid.ContextMenu>
 
