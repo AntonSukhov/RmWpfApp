@@ -3,6 +3,7 @@ using Infrastructure.Mvvm.ViewModels;
 using Infrastructure.Wpf.Enums;
 using RM.Api.DTOs.Requests;
 using RM.App.Dependencies.Performers;
+using RM.App.Enums;
 using RM.App.Models;
 using RM.App.Views;
 using System;
@@ -44,6 +45,12 @@ namespace RM.App.ViewModels
         public RelayCommand ReloadPerformersCommand { get; }
 
         /// <summary>
+        /// Получает команду создания исполнителя договоров.
+        /// </summary>
+        /// <value>Команда создания исполнителя договоров.</value>
+        public RelayCommand CreatePerformerCommand { get; }
+
+        /// <summary>
         /// Получает команду удаления исполнителя договора.
         /// </summary>
         /// <value>Команда удаления исполнителя договора.</value>
@@ -61,6 +68,7 @@ namespace RM.App.ViewModels
             Performers = new ObservableCollection<Performer>();
 
             ReloadPerformersCommand = new RelayCommand(ExecuteReloadPerformers);
+            CreatePerformerCommand = new RelayCommand(ExecuteCreatePerformer);
             DeletePerformerCommand = new RelayCommand(ExecuteDeletePerformer,
                 CanExecuteDeletePerformer);
         }
@@ -93,6 +101,32 @@ namespace RM.App.ViewModels
             finally
             {
                 IsLoading = false;
+            }
+        }
+
+        private async void ExecuteCreatePerformer(object obj)
+        {
+            var viewModel = _container.Factories.EditPerformerViewModelFactory.Create(DialogMode.Create);
+
+            if (_container.Services.DialogService.Show(viewModel) == DialogResult.Confirmed)
+            {
+                IsLoading = true;
+
+                try
+                {
+                  
+                }
+                catch
+                {
+                    _container.Services.NotificationService.Show(
+                        "Не удалось создать исполнителя договоров. Попробуйте повторить позже.",
+                        "Ошибка при создании исполнителя договоров",
+                        icon: NotificationIcon.Error);
+                }
+                finally
+                {
+                    IsLoading = false;
+                }
             }
         }
 

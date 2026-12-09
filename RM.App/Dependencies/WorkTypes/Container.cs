@@ -1,9 +1,10 @@
+using RM.App.ViewModels;
 using System;
 
 namespace RM.App.Dependencies.WorkTypes
 {
     /// <summary>
-    /// Контейнер зависимостей, используемых моделью представления видов работ.
+    /// Контейнер зависимостей, используемых моделью <see cref="WorkTypesViewModel"/>.
     /// </summary>
     public class Container
     {

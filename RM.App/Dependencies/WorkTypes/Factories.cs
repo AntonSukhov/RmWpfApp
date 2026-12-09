@@ -1,17 +1,19 @@
 using RM.App.Factories;
+using RM.App.ViewModels;
+using RM.App.Views;
 using System;
 
 namespace RM.App.Dependencies.WorkTypes
 {
     /// <summary>
-    /// Фабрики, используемые моделью представления видов работ.
+    /// Фабрики, используемые моделью представления <see cref="WorkTypesViewModel"/>.
     /// </summary>
     public class Factories
     {
         /// <summary>
-        /// Получает фабрику модели представления <see cref="ViewModels.EditWorkTypeWindowViewModel"/>.
+        /// Получает фабрику модели представления <see cref="EditWorkTypeWindowViewModel"/>.
         /// </summary>
-        /// <value>Фабрика модели представления окна создания/редактирования вида работ.</value>
+        /// <value>Фабрика модели представления окна <see cref=" EditWorkTypeWindow"/>.</value>
         public IEditWorkTypeWindowViewModelFactory EditWorkTypeWindowViewModelFactory { get; }
 
         /// <summary>

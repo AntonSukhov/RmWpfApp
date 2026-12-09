@@ -83,6 +83,7 @@ namespace RM.App.Extensions
             services.AddTransient<WorkTypesView>();
             services.AddTransient<EditWorkTypeWindow>();
             services.AddTransient<PerformersView>();
+            services.AddTransient<EditPerformerWindow>();
 
             return services;
         }
@@ -148,6 +149,14 @@ namespace RM.App.Extensions
                             OwnerFactory = () => provider.GetService<ApplicationWindow>(),
                             WindowFactory = () => provider.GetService<EditWorkTypeWindow>()
                         }
+                    },
+                    {
+                        typeof(EditPerformerWindowViewModel),
+                        new DialogConfiguration
+                        {
+                            OwnerFactory = () => provider.GetService<ApplicationWindow>(),
+                            WindowFactory = () => provider.GetService<EditPerformerWindow>()
+                        }
                     }
                 }
             );
@@ -168,6 +177,7 @@ namespace RM.App.Extensions
             services.AddSingleton<Dependencies.WorkTypes.Container>();
 
             services.AddSingleton<Dependencies.Performers.Services>();
+            services.AddSingleton<Dependencies.Performers.Factories>();
             services.AddSingleton<Dependencies.Performers.Mappers>();
             services.AddSingleton<Dependencies.Performers.Container>();
 
@@ -199,6 +209,7 @@ namespace RM.App.Extensions
             services.AddSingleton<IPerformersViewModelFactory, PerformersViewModelFactory>();
             services.AddSingleton<IAboutWindowViewModelFactory, AboutWindowViewModelFactory>();
             services.AddSingleton<IEditWorkTypeWindowViewModelFactory, EditWorkTypeWindowViewModelFactory>();
+            services.AddSingleton<IEditPerformerWindowViewModelFactory, EditPerformerWindowViewModelFactory>();
 
             return services;
         }

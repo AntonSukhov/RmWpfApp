@@ -24,6 +24,10 @@
                             ToolTip="Получить актуальных исполнителей договоров из сервиса"
                             Command="{Binding ReloadPerformersCommand}"/>
 
+                <MenuItem   Header="Создать исполнителя" 
+                            ToolTip="Создает нового исполнителя договоров"
+                            Command="{Binding CreatePerformerCommand}"/>
+                
                 <MenuItem   Header="Удалить исполнителя"
                             ToolTip="Удаляет выбранного исполнителя договоров"
                             Command="{Binding DeletePerformerCommand}"/>
@@ -50,6 +54,20 @@
                 </Button>
 
                 <Separator />
+
+                <Button Command="{Binding CreatePerformerCommand}" 
+                        ToolTip="Создает нового исполнителя договоров">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock  Text="+" 
+                                    FontSize="18" 
+                                    VerticalAlignment="Center" 
+                                    Margin="0,-2,0,0"/>
+
+                        <TextBlock  Text="Создать исполнителя" 
+                                    VerticalAlignment="Center" 
+                                    Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
 
                 <Button Command="{Binding DeletePerformerCommand}"
                         ToolTip="Удаляет выбранного исполнителя договоров">

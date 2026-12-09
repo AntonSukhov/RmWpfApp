@@ -57,6 +57,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Dependencies\Performers\Container.cs" />
+    <Compile Include="Dependencies\Performers\Factories.cs" />
     <Compile Include="Dependencies\Performers\Mappers.cs" />
     <Compile Include="Dependencies\Performers\Services.cs" />
     <Compile Include="Dependencies\WorkTypes\Container.cs" />
@@ -64,7 +65,9 @@
     <Compile Include="Dependencies\WorkTypes\Mappers.cs" />
     <Compile Include="Dependencies\WorkTypes\Services.cs" />
     <Compile Include="Extensions\ServiceCollectionExtensions.cs" />
+    <Compile Include="Factories\EditPerformerWindowViewModelFactory.cs" />
     <Compile Include="Factories\EditWorkTypeWindowViewModelFactory.cs" />
+    <Compile Include="Factories\IEditPerformerWindowViewModelFactory.cs" />
     <Compile Include="Factories\IEditWorkTypeWindowViewModelFactory.cs" />
     <Compile Include="Factories\IWorkTypesViewModelFactory.cs" />
     <Compile Include="Factories\WorkTypesViewModelFactory.cs" />
@@ -81,10 +84,14 @@
     <Compile Include="Models\Performer.cs" />
     <Compile Include="Models\WorkType.cs" />
     <Compile Include="Models\WorkUnit.cs" />
+    <Compile Include="ViewModels\EditPerformerWindowViewModel.cs" />
     <Compile Include="ViewModels\EditWorkTypeWindowViewModel.cs" />
     <Compile Include="ViewModels\PerformersViewModel.cs" />
     <Compile Include="ViewModels\WorkTypesViewModel.cs" />
     <Compile Include="ViewModels\WorkUnitsViewModel.cs" />
+    <Compile Include="Views\EditPerformerWindow.xaml.cs">
+      <DependentUpon>EditPerformerWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\EditWorkTypeWindow.xaml.cs">
       <DependentUpon>EditWorkTypeWindow.xaml</DependentUpon>
     </Compile>
@@ -118,6 +125,10 @@
       <DependentUpon>ApplicationWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="Views\EditPerformerWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\EditWorkTypeWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

@@ -1,12 +1,19 @@
+using RM.App.ViewModels;
 using System;
 
 namespace RM.App.Dependencies.Performers
 {
     /// <summary>
-    /// Контейнер зависимостей, используемых моделью представления исполнителей договоров.
+    /// Контейнер зависимостей, используемых <see cref="PerformersViewModel"/>.
     /// </summary>
     public class Container
     {
+        /// <summary>
+        /// Получает фабрики.
+        /// </summary>
+        /// <value>Фабрики.</value>
+        public Factories Factories { get; }
+
         /// <summary>
         /// Получает сервисы.
         /// </summary>
@@ -22,11 +29,15 @@ namespace RM.App.Dependencies.Performers
         /// <summary>
         /// Инициализирует экземпляр <see cref="Container"/>.
         /// </summary>
+        /// <param name="factories">Фабрики.</param>
         /// <param name="services">Сервисы.</param>
         /// <param name="mappers">Мапперы.</param>
-        public Container(Services services,
+        public Container(Factories factories,
+                         Services services,
                          Mappers mappers)
         {
+            Factories = factories
+                ?? throw new ArgumentNullException(nameof(factories));
             Services = services
                 ?? throw new ArgumentNullException(nameof(services));
             Mappers = mappers
