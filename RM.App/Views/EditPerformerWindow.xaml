@@ -5,16 +5,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:RM.App.ViewModels"
         mc:Ignorable="d"
-        Width="460"
-        ResizeMode="NoResize"
+        MinWidth="500"
+        MinHeight="300"
         ShowInTaskbar="False"
-        SizeToContent="Height"
         SnapsToDevicePixels="True"
         Title="{Binding WindowTitle}"
         UseLayoutRounding="True"
         WindowStartupLocation="CenterOwner"
         d:DataContext="{d:DesignInstance Type=vm:EditPerformerWindowViewModel, IsDesignTimeCreatable=False}">
-    <Grid>
+    <Grid Margin="12"
+          Grid.IsSharedSizeScope="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -24,7 +24,8 @@
 
         <!--Блок основные данные-->
         <GroupBox Grid.Row="0"
-                  Header="Основные данные">
+                  Header="Основные данные"
+                  Margin="0,0,0,12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -34,73 +35,100 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn"/>
+                    <ColumnDefinition Width="*" MinWidth="150"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn"/>
+                    <ColumnDefinition Width="*" MinWidth="150"/>
                 </Grid.ColumnDefinitions>
 
                 <Label Grid.Row="0"
                        Grid.Column="0"
-                       Content="Фамилия:"/>
-                
+                       Content="Фамилия:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
+
                 <TextBox Grid.Row="0"
-                         Grid.Column="1"/>
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="1"
-                        Grid.Column="0"
-                        Content="Имя:"/>
+                <Label Grid.Row="1"
+                       Grid.Column="0"
+                       Content="Имя:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
-                <TextBox    Grid.Row="1"
-                            Grid.Column="1"/>
+                <TextBox Grid.Row="1"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="2"
-                        Grid.Column="0"
-                        Content="Отчество:"/>
+                <Label Grid.Row="2"
+                       Grid.Column="0"
+                       Content="Отчество:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
-                <TextBox    Grid.Row="2"
-                            Grid.Column="1"/>
+                <TextBox Grid.Row="2"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="3"
-                        Grid.Column="0"
-                        Content="Пол:"/>
+                <Label Grid.Row="3"
+                       Grid.Column="0"
+                       Content="Пол:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
                 <StackPanel Grid.Row="3"
                             Grid.Column="1"
-                            Orientation="Horizontal">
-                    <RadioButton Content="Мужской"/>
-                    <RadioButton Content="Женский"/>
+                            Grid.ColumnSpan="3"
+                            Orientation="Horizontal"
+                            Margin="0,0,0,8"
+                            VerticalAlignment="Center">
+                    <RadioButton Content="Мужской"
+                                 Margin="0,0,16,0"
+                                 VerticalAlignment="Center"/>
+                    <RadioButton Content="Женский"
+                                 VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <Grid Grid.Row="4"
-                      Grid.ColumnSpan="2">
+                <Label Grid.Row="4"
+                       Grid.Column="0"
+                       Content="ИНН:"
+                       Padding="0"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center"/>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                <TextBox Grid.Row="4"
+                         Grid.Column="1"
+                         Margin="0,0,16,0"
+                         VerticalAlignment="Center"/>
 
-                    <Label  Grid.Row="0"
-                            Grid.Column="0"
-                            Content="ИНН:"/>
+                <Label Grid.Row="4"
+                       Grid.Column="2"
+                       Content="СНИЛС:"
+                       Padding="0"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center"/>
 
-                    <TextBox    Grid.Row="0"
-                                Grid.Column="1"/>
-
-                    <Label  Grid.Row="0"
-                            Grid.Column="2"
-                            Content="СНИЛС:"/>
-
-                    <TextBox    Grid.Row="0"
-                                Grid.Column="3"/>
-
-                </Grid>
+                <TextBox Grid.Row="4"
+                         Grid.Column="3"
+                         VerticalAlignment="Center"/>
             </Grid>
         </GroupBox>
 
         <!--Блок паспортные данные-->
         <GroupBox Grid.Row="1"
-                  Header="Паспортные данные">
+                  Header="Паспортные данные"
+                  Margin="0,0,0,12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -108,74 +136,112 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn"/>
+                    <ColumnDefinition Width="*" MinWidth="150"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn"/>
+                    <ColumnDefinition Width="*" MinWidth="150"/>
                 </Grid.ColumnDefinitions>
 
-                <Label  Grid.Row="0"
-                        Grid.Column="0"
-                        Content="Серия:"/>
+                <Label Grid.Row="0"
+                       Grid.Column="0"
+                       Content="Серия:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
-                <TextBox    Grid.Row="0"
-                            Grid.Column="1"/>
+                <TextBox Grid.Row="0"
+                         Grid.Column="1"
+                         Margin="0,0,16,8"
+                         VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="0"
-                        Grid.Column="2"
-                        Content="Номер:"/>
+                <Label Grid.Row="0"
+                       Grid.Column="2"
+                       Content="Номер:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
-                <TextBox    Grid.Row="0"
-                            Grid.Column="3"/>
+                <TextBox Grid.Row="0"
+                         Grid.Column="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="1"
-                        Grid.Column="0"
-                        Content="Дата выдачи:"/>
-                
+                <Label Grid.Row="1"
+                       Grid.Column="0"
+                       Content="Дата выдачи:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
+
                 <DatePicker Grid.Row="1"
-                            Grid.Column="1"/>
-
-                <Label  Grid.Row="1"
-                        Grid.Column="2"
-                        Content="Код отдела:"/>
-
-                <TextBox    Grid.Row="1"
-                            Grid.Column="4"/>
-
-                <Label  Grid.Row="2"
-                        Grid.Column="0"
-                        Content="Место выдачи:"/>
-
-                <TextBox    Grid.Row="2"
                             Grid.Column="1"
-                            Grid.ColumnSpan="3"/>
+                            Margin="0,0,16,8"
+                            VerticalAlignment="Center"/>
 
-                <Label  Grid.Row="3"
-                        Grid.Column="0"
-                        Content="Дата рождения:"/>
+                <Label Grid.Row="1"
+                       Grid.Column="2"
+                       Content="Код отдела:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
+
+                <TextBox Grid.Row="1"
+                         Grid.Column="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
+
+                <Label Grid.Row="2"
+                       Grid.Column="0"
+                       Content="Место выдачи:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
+
+                <TextBox Grid.Row="2"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         Margin="0,0,0,8"
+                         VerticalAlignment="Center"/>
+
+                <Label Grid.Row="3"
+                       Grid.Column="0"
+                       Content="Дата рождения:"
+                       Padding="0"
+                       Margin="0,0,8,8"
+                       VerticalAlignment="Center"/>
 
                 <DatePicker Grid.Row="3"
-                            Grid.Column="1"/>
-
-                <Label  Grid.Row="4"
-                        Grid.Column="0"
-                        Content="Адрес регистрации:"/>
-
-                <TextBox    Grid.Row="4"
                             Grid.Column="1"
-                            Grid.ColumnSpan="3"/>
+                            Margin="0,0,16,8"
+                            VerticalAlignment="Center"/>
 
+                <Label Grid.Row="4"
+                       Grid.Column="0"
+                       Content="Адрес регистрации:"
+                       Padding="0"
+                       Margin="0,0,8,0"
+                       VerticalAlignment="Center"/>
+
+                <TextBox Grid.Row="4"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         VerticalAlignment="Center"/>
             </Grid>
         </GroupBox>
 
         <!--Блок список договоров-->
         <Expander Grid.Row="2"
                   Header="Список договоров"
+                  Margin="0,0,0,12"
                   Visibility="{Binding IsExistingRecord, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <DataGrid>
+            <DataGrid AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionUnit="FullRow"
+                      Margin="0,4,0,0"
+                      MaxHeight="200"
+                      VerticalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Дата подписания"/>
                     <DataGridTextColumn Header="ИД магазина"/>
@@ -184,20 +250,22 @@
                 </DataGrid.Columns>
             </DataGrid>
         </Expander>
-        
+
         <!--Блок кнопок-->
         <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
-                    HorizontalAlignment="Right">
-            
+                    HorizontalAlignment="Right"
+                    Margin="0,4,0,0">
+
             <Button Content="Сохранить"
                     Margin="0,0,8,0"
                     IsDefault="True"
                     MinWidth="75" />
 
-            <Button Content="Отмена" 
-                    IsCancel="True" 
+            <Button Content="Отмена"
+                    IsCancel="True"
                     MinWidth="75" />
         </StackPanel>
     </Grid>
 </Window>
+

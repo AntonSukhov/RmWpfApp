@@ -4,15 +4,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:RM.App.ViewModels"
-        Width="460"
         Loaded="OnLoaded"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
-        SizeToContent="Height"
+        SizeToContent="WidthAndHeight"
         SnapsToDevicePixels="True"
         Title="{Binding WindowTitle}"
         UseLayoutRounding="True"
         WindowStartupLocation="CenterOwner"
+        MinWidth="400"
+        MaxWidth="700"
         d:DataContext="{d:DesignInstance Type=vm:EditWorkTypeWindowViewModel, IsDesignTimeCreatable=False}"
         mc:Ignorable="d">
     

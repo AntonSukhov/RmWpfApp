@@ -26,5 +26,100 @@ namespace RM.App.Properties
                 return defaultInstance;
             }
         }
+
+        /// <summary>
+        /// Получает или задает сохраненную левую границу главного окна.
+        /// </summary>
+        /// <value>Левая граница окна в аппаратно-независимых единицах.</value>
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public double WindowLeft
+        {
+            get
+            {
+                return ((double)(this["WindowLeft"]));
+            }
+            set
+            {
+                this["WindowLeft"] = value;
+            }
+        }
+
+        /// <summary>
+        /// Получает или задает сохраненную верхнюю границу главного окна.
+        /// </summary>
+        /// <value>Верхняя граница окна в аппаратно-независимых единицах.</value>
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public double WindowTop
+        {
+            get
+            {
+                return ((double)(this["WindowTop"]));
+            }
+            set
+            {
+                this["WindowTop"] = value;
+            }
+        }
+
+        /// <summary>
+        /// Получает или задает сохраненную ширину главного окна.
+        /// </summary>
+        /// <value>Ширина окна в аппаратно-независимых единицах.</value>
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public double WindowWidth
+        {
+            get
+            {
+                return ((double)(this["WindowWidth"]));
+            }
+            set
+            {
+                this["WindowWidth"] = value;
+            }
+        }
+
+        /// <summary>
+        /// Получает или задает сохраненную высоту главного окна.
+        /// </summary>
+        /// <value>Высота окна в аппаратно-независимых единицах.</value>
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public double WindowHeight
+        {
+            get
+            {
+                return ((double)(this["WindowHeight"]));
+            }
+            set
+            {
+                this["WindowHeight"] = value;
+            }
+        }
+
+        /// <summary>
+        /// Получает или задает сохраненное состояние главного окна.
+        /// </summary>
+        /// <value>Имя состояния окна (<see cref="System.Windows.WindowState"/>).</value>
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Normal")]
+        public string WindowState
+        {
+            get
+            {
+                return ((string)(this["WindowState"]));
+            }
+            set
+            {
+                this["WindowState"] = value;
+            }
+        }
     }
 }

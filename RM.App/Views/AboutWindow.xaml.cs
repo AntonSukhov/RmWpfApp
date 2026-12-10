@@ -11,5 +11,13 @@ namespace RM.App.Views
         {
             InitializeComponent();
         }
+
+        /// <summary>
+        /// Закрывает окно по нажатию кнопки «Закрыть».
+        /// </summary>
+        private void OnCloseClick(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }
