@@ -22,6 +22,13 @@ namespace RM.App.ViewModels
         public DialogMode DialogMode { get; }
 
         /// <summary>
+        /// Получает признак работы с существующей записью.
+        /// </summary>
+        /// <value><see langword="true"/>, если окно открыто для редактирования или просмотра существующей записи,
+        /// иначе <see langword="false"/> — окно открыто для создания новой записи.</value>
+        public bool IsExistingRecord => DialogMode == DialogMode.Edit || DialogMode == DialogMode.View;
+
+        /// <summary>
         /// Получает заголовок окна в зависимости от режима открытия.
         /// </summary>
         /// <value>Заголовок окна.</value>

@@ -104,6 +104,10 @@
     <Compile Include="Views\WorkUnitsView.xaml.cs">
       <DependentUpon>WorkUnitsView.xaml</DependentUpon>
     </Compile>
+    <Page Include="Resources\Converters.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\AboutWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

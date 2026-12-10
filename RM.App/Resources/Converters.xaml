@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Конвертеры значений для привязок данных.
+         Подключается в App.xaml, поэтому объявляется однократно на всё приложение.
+         Используются встроенные конвертеры WPF (System.Windows.Controls),
+         собственные классы добавляются сюда только при отсутствии библиотечного аналога. -->
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+</ResourceDictionary>

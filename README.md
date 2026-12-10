@@ -129,6 +129,10 @@ RmWpfApp/
     │   ├── WorkUnit.cs
     │   ├── WorkType.cs
     │   └── Performer.cs
+    ├── Resources/
+    │   └── Converters.xaml               # ResourceDictionary конвертеров (подключён в App.xaml)
+
+
     ├── ViewModels/
     │   ├── ApplicationWindowViewModel.cs
     │   ├── WorkUnitsViewModel.cs
@@ -157,6 +161,7 @@ RmWpfApp/
 | `Dependencies/` | Инфраструктура | Контейнеры зависимостей по модулям (`Dependencies/WorkTypes`, `Dependencies/Performers`): группируют `Services`, `Factories` и `Mappers`, чтобы передать ViewModel одним параметром |
 | `Extensions/` | Инфраструктура | `ServiceCollectionExtensions` — DI-регистрации (API-клиенты, сервисы, UI-объекты, конфигурации, контейнеры зависимостей, ViewModel-фабрики, AutoMapper) |
 | `Mapping/` | Инфраструктура | AutoMapper-профили `WorkUnitMappingProfile` (`WorkUnitResponse` → `WorkUnit`), `WorkTypeMappingProfile` (`WorkTypeResponse` → `WorkType`) и `PerformerMappingProfile` (`PerformerResponse` → `Performer`) |
+| `Resources/` | View | `ResourceDictionary`-и, подключаемые в `App.xaml`; конвертеры значений объявляются только здесь (`Resources/Converters.xaml`) |
 
 ### Базовые классы (Infrastructure.MvvmBase)
 
@@ -585,6 +590,15 @@ flowchart LR
 6. Зарегистрировать ViewModel и View в `RegisterViewModels()` / `RegisterUiObjects()`.
 7. Добавить `RegionItemConfiguration` в `RegisterUiConfigurations()` (для отображения во вкладках).
 8. Добавить `RelayCommand` и пункт меню в `ApplicationWindowViewModel` и `ApplicationWindow.xaml`.
+
+### Соглашение по добавлению конвертера значений
+
+1. Сначала искать готовый конвертер в WPF (`System.Windows.Controls.BooleanToVisibilityConverter`, `System.Windows.Controls.AlternationConverter` и др.) и использовать его — собственный класс не создаётся.
+2. Экземпляр объявлять **только** в `Resources/Converters.xaml` — словарь уже подключён в `App.xaml`, поэтому конвертер доступен из любого View по `StaticResource` без повторных объявлений в `Window.Resources` / `UserControl.Resources`.
+3. Собственный `IValueConverter` создавать в `Converters/` с XML-документацией, только если библиотечного аналога нет или он отличается по поведению (обратное преобразование, явная обработка `null`, поддержка `ConverterParameter`).
+4. Новый файл XAML регистрировать в `RM.App.csproj` элементом `<Page>` (проект старого формата), C#-файл — элементом `<Compile>`.
+
+
 
 ---
 

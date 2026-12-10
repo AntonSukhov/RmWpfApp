@@ -173,7 +173,8 @@
 
         <!--Блок список договоров-->
         <Expander Grid.Row="2"
-                  Header="Список договоров">
+                  Header="Список договоров"
+                  Visibility="{Binding IsExistingRecord, Converter={StaticResource BooleanToVisibilityConverter}}">
             <DataGrid>
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Дата подписания"/>
