@@ -40,7 +40,6 @@
                 MinWidth="75"
                 HorizontalAlignment="Right"
                 IsCancel="True"
-                IsDefault="True"
-                Click="OnCloseClick"/>
+                IsDefault="True"/>
     </Grid>
 </Window>

@@ -103,7 +103,8 @@ namespace RM.App.Extensions
                             new WindowConfiguration
                             {
                                 OwnerFactory = () => provider.GetService<ApplicationWindow>(),
-                                WindowFactory = () => provider.GetService<AboutWindow>()
+                                WindowFactory = () => provider.GetService<AboutWindow>(),
+                                IsModal = true
                             }
                         }
                     }
