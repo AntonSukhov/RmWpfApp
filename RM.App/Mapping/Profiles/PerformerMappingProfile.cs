@@ -18,8 +18,7 @@ namespace RM.App.Mapping.Profiles
         /// </summary>
         public PerformerMappingProfile()
         {
-            CreateMap<PerformerResponse, Performer>()
-                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
+            CreateMap<PerformerResponse, Performer>();
         }
     }
 }

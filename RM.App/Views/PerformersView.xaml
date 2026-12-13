@@ -98,7 +98,7 @@
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Surname}"/>
                 <DataGridTextColumn Header="Имя" Binding="{Binding Name}"/>
                 <DataGridTextColumn Header="Отчество" Binding="{Binding Patronymic}"/>
-                <DataGridTextColumn Header="Пол" Binding="{Binding Gender}"/>
+                <DataGridTextColumn Header="Пол" Binding="{Binding Gender, Converter={StaticResource GenderConverter}}"/>
                 <DataGridTextColumn Header="СНИЛС" Binding="{Binding Snils}"/>
                 <DataGridTextColumn Header="ИНН" Binding="{Binding Inn}"/>
                 <DataGridTextColumn Header="Номер паспорта" Binding="{Binding PassportNumber}"/>

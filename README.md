@@ -295,7 +295,7 @@ class WorkUnit {
         +Surname : string
         +Name : string
         +Patronymic : string
-        +Gender : string
+        +Gender : GenderEnum
         +Snils : string
         +Inn : string
         +PassportNumber : string

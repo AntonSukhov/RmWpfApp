@@ -1,4 +1,5 @@
 using Infrastructure.Foundation.Bindings;
+using RM.Api.Enums;
 using System;
 
 namespace RM.App.Models
@@ -62,9 +63,9 @@ namespace RM.App.Models
         /// Получает или задает пол исполнителя.
         /// </summary>
         /// <value>Пол исполнителя.</value>
-        public string Gender
+        public GenderEnum Gender
         {
-            get => GetValue<string>();
+            get => GetValue<GenderEnum>();
             set => SetValue(value);
         }
 
