@@ -5,8 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:RM.App.ViewModels"
         mc:Ignorable="d"
-        MinWidth="500"
-        MinHeight="300"
+        MinWidth="500"  MaxWidth="900"
+        MinHeight="300" MaxHeight="580"
+        SizeToContent="WidthAndHeight"
         ShowInTaskbar="False"
         SnapsToDevicePixels="True"
         Title="{Binding WindowTitle}"
@@ -18,8 +19,8 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!--Блок основные данные-->
@@ -35,10 +36,10 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn"/>
-                    <ColumnDefinition Width="*" MinWidth="150"/>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn"/>
-                    <ColumnDefinition Width="*" MinWidth="150"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn" MinWidth="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn" MinWidth="110"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Label Grid.Row="0"
@@ -138,10 +139,10 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn"/>
-                    <ColumnDefinition Width="*" MinWidth="150"/>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn"/>
-                    <ColumnDefinition Width="*" MinWidth="150"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn" MinWidth="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SecondLabelColumn" MinWidth="110"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Label Grid.Row="0"
@@ -182,7 +183,7 @@
 
                 <Label Grid.Row="1"
                        Grid.Column="2"
-                       Content="Код отдела:"
+                       Content="Код подразделения:"
                        Padding="0"
                        Margin="0,0,8,8"
                        VerticalAlignment="Center"/>
@@ -240,7 +241,7 @@
                       IsReadOnly="True"
                       SelectionUnit="FullRow"
                       Margin="0,4,0,0"
-                      MaxHeight="200"
+                      MaxHeight="120"
                       VerticalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Дата подписания"/>
@@ -255,6 +256,7 @@
         <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" 
                     Margin="0,4,0,0">
 
             <Button Content="Сохранить"
