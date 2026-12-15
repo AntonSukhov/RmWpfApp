@@ -3,11 +3,12 @@ using Infrastructure.Mvvm.ViewModels;
 using Infrastructure.Wpf.Enums;
 using RM.Api.DTOs.Requests;
 using RM.App.Dependencies.Performers;
-using RM.App.Enums;
+using RM.App.Extensions;
 using RM.App.Models;
 using RM.App.Views;
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 
 namespace RM.App.ViewModels
 {
@@ -73,7 +74,9 @@ namespace RM.App.ViewModels
                 CanExecuteDeletePerformer);
         }
 
-        private async void ExecuteReloadPerformers(object obj)
+        private async void ExecuteReloadPerformers(object obj) => await LoadPerformersAsync();
+
+        private async Task LoadPerformersAsync()
         {
             IsLoading = true;
 
@@ -104,29 +107,18 @@ namespace RM.App.ViewModels
             }
         }
 
-        private async void ExecuteCreatePerformer(object obj)
+        private void ExecuteCreatePerformer(object obj)
         {
-            var viewModel = _container.Factories.EditPerformerViewModelFactory.Create(DialogMode.Create);
+            var viewModel = _container.Factories.CreatePerformerWindowViewModelFactory.Create();
 
-            if (_container.Services.DialogService.Show(viewModel) == DialogResult.Confirmed)
+            // Создание исполнителя выполняется в самом окне: при ошибках валидации
+            // окно остается открытым и введенные данные не теряются.
+            if (_container.Services.DialogService.Show(viewModel) == DialogResult.Confirmed
+                && viewModel.IsCreated)
             {
-                IsLoading = true;
+                var performer = viewModel.Performer;
 
-                try
-                {
-                  
-                }
-                catch
-                {
-                    _container.Services.NotificationService.Show(
-                        "Не удалось создать исполнителя договоров. Попробуйте повторить позже.",
-                        "Ошибка при создании исполнителя договоров",
-                        icon: NotificationIcon.Error);
-                }
-                finally
-                {
-                    IsLoading = false;
-                }
+                Performers.Add(performer);
             }
         }
 

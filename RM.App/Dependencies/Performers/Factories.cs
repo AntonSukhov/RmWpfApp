@@ -11,21 +11,21 @@ namespace RM.App.Dependencies.Performers
     public class Factories
     {
         /// <summary>
-        /// Получает фабрику модели представления <see cref="EditPerformerWindowViewModel"/>.
+        /// Получает фабрику модели представления <see cref="CreatePerformerWindowViewModel"/>.
         /// </summary>
-        /// <value>Фабрика модели представления окна <see cref="EditPerformerWindow"/>.</value>
-        public IEditPerformerWindowViewModelFactory EditPerformerViewModelFactory { get; }
+        /// <value>Фабрика модели представления окна <see cref="CreatePerformerWindow"/>.</value>
+        public ICreatePerformerWindowViewModelFactory CreatePerformerWindowViewModelFactory { get; }
 
         /// <summary>
         /// Инициализирует экземпляр <see cref="Factories"/>.
         /// </summary>
-        /// <param name="editPerformerWindowViewModelFactory">
-        /// Фабрика модели представления <see cref="EditPerformerWindowViewModel"/>.
+        /// <param name="createPerformerWindowViewModelFactory">
+        /// Фабрика модели представления <see cref="CreatePerformerWindowViewModel"/>.
         /// </param>
-        public Factories(IEditPerformerWindowViewModelFactory editPerformerWindowViewModelFactory)
+        public Factories(ICreatePerformerWindowViewModelFactory createPerformerWindowViewModelFactory)
         {
-            EditPerformerViewModelFactory = editPerformerWindowViewModelFactory
-                ?? throw new ArgumentNullException(nameof(editPerformerWindowViewModelFactory));
+            CreatePerformerWindowViewModelFactory = createPerformerWindowViewModelFactory
+                ?? throw new ArgumentNullException(nameof(createPerformerWindowViewModelFactory));
         }
     }
 }

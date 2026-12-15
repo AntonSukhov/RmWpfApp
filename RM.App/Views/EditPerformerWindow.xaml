@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:i="clr-namespace:Infrastructure.Wpf.Interactivity;assembly=Infrastructure.Wpf"
         xmlns:vm="clr-namespace:RM.App.ViewModels"
         mc:Ignorable="d"
         MinWidth="500"  MaxWidth="900"
@@ -15,7 +16,8 @@
         WindowStartupLocation="CenterOwner"
         d:DataContext="{d:DesignInstance Type=vm:EditPerformerWindowViewModel, IsDesignTimeCreatable=False}">
     <Grid Margin="12"
-          Grid.IsSharedSizeScope="True">
+          Grid.IsSharedSizeScope="True"
+          i:LoadingAdornerHelper.IsLoading="{Binding IsLoading}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -53,7 +55,8 @@
                          Grid.Column="1"
                          Grid.ColumnSpan="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.Surname, Mode=TwoWay}"/>
 
                 <Label Grid.Row="1"
                        Grid.Column="0"
@@ -66,7 +69,8 @@
                          Grid.Column="1"
                          Grid.ColumnSpan="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.Name, Mode=TwoWay}"/>
 
                 <Label Grid.Row="2"
                        Grid.Column="0"
@@ -79,7 +83,8 @@
                          Grid.Column="1"
                          Grid.ColumnSpan="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.Patronymic, Mode=TwoWay}"/>
 
                 <Label Grid.Row="3"
                        Grid.Column="0"
@@ -96,9 +101,11 @@
                             VerticalAlignment="Center">
                     <RadioButton Content="Мужской"
                                  Margin="0,0,16,0"
-                                 VerticalAlignment="Center"/>
+                                 VerticalAlignment="Center"
+                                 IsChecked="{Binding Performer.Gender, Converter={StaticResource GenderToBooleanConverter}, ConverterParameter=Male, Mode=TwoWay}"/>
                     <RadioButton Content="Женский"
-                                 VerticalAlignment="Center"/>
+                                 VerticalAlignment="Center"
+                                 IsChecked="{Binding Performer.Gender, Converter={StaticResource GenderToBooleanConverter}, ConverterParameter=Female, Mode=TwoWay}"/>
                 </StackPanel>
 
                 <Label Grid.Row="4"
@@ -111,7 +118,8 @@
                 <TextBox Grid.Row="4"
                          Grid.Column="1"
                          Margin="0,0,16,0"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.Inn, Mode=TwoWay}"/>
 
                 <Label Grid.Row="4"
                        Grid.Column="2"
@@ -122,7 +130,8 @@
 
                 <TextBox Grid.Row="4"
                          Grid.Column="3"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.Snils, Mode=TwoWay}"/>
             </Grid>
         </GroupBox>
 
@@ -132,6 +141,7 @@
                   Margin="0,0,0,12">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -155,7 +165,8 @@
                 <TextBox Grid.Row="0"
                          Grid.Column="1"
                          Margin="0,0,16,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportSeries, Mode=TwoWay}"/>
 
                 <Label Grid.Row="0"
                        Grid.Column="2"
@@ -167,7 +178,8 @@
                 <TextBox Grid.Row="0"
                          Grid.Column="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportNumber, Mode=TwoWay}"/>
 
                 <Label Grid.Row="1"
                        Grid.Column="0"
@@ -179,7 +191,8 @@
                 <DatePicker Grid.Row="1"
                             Grid.Column="1"
                             Margin="0,0,16,8"
-                            VerticalAlignment="Center"/>
+                            VerticalAlignment="Center"
+                            SelectedDate="{Binding Performer.PassportIssueDate, Mode=TwoWay}"/>
 
                 <Label Grid.Row="1"
                        Grid.Column="2"
@@ -191,7 +204,8 @@
                 <TextBox Grid.Row="1"
                          Grid.Column="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportDepartmentCode, Mode=TwoWay}"/>
 
                 <Label Grid.Row="2"
                        Grid.Column="0"
@@ -204,7 +218,8 @@
                          Grid.Column="1"
                          Grid.ColumnSpan="3"
                          Margin="0,0,0,8"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportIssuePlace, Mode=TwoWay}"/>
 
                 <Label Grid.Row="3"
                        Grid.Column="0"
@@ -216,7 +231,8 @@
                 <DatePicker Grid.Row="3"
                             Grid.Column="1"
                             Margin="0,0,16,8"
-                            VerticalAlignment="Center"/>
+                            VerticalAlignment="Center"
+                            SelectedDate="{Binding Performer.PassportBirthDate, Mode=TwoWay}"/>
 
                 <Label Grid.Row="4"
                        Grid.Column="0"
@@ -228,15 +244,29 @@
                 <TextBox Grid.Row="4"
                          Grid.Column="1"
                          Grid.ColumnSpan="3"
-                         VerticalAlignment="Center"/>
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportRegistrationPlace, Mode=TwoWay}"/>
+
+                <Label Grid.Row="5"
+                       Grid.Column="0"
+                       Content="Место рождения:"
+                       Padding="0"
+                       Margin="0,8,8,0"
+                       VerticalAlignment="Center"/>
+
+                <TextBox Grid.Row="5"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="3"
+                         Margin="0,8,0,0"
+                         VerticalAlignment="Center"
+                         Text="{Binding Performer.PassportBirthPlace, Mode=TwoWay}"/>
             </Grid>
         </GroupBox>
 
         <!--Блок список договоров-->
         <Expander Grid.Row="2"
                   Header="Список договоров"
-                  Margin="0,0,0,12"
-                  Visibility="{Binding IsExistingRecord, Converter={StaticResource BooleanToVisibilityConverter}}">
+                  Margin="0,0,0,12">
             <DataGrid AutoGenerateColumns="False"
                       IsReadOnly="True"
                       SelectionUnit="FullRow"
@@ -262,11 +292,8 @@
             <Button Content="Сохранить"
                     Margin="0,0,8,0"
                     IsDefault="True"
-                    MinWidth="75" />
-
-            <Button Content="Отмена"
-                    IsCancel="True"
-                    MinWidth="75" />
+                    MinWidth="75"
+                    Command="{Binding SavePerformerCommand}" />
         </StackPanel>
     </Grid>
 </Window>

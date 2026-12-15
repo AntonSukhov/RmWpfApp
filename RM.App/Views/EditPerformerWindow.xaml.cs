@@ -1,16 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using RM.App.ViewModels;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace RM.App.Views
 {
@@ -22,6 +11,27 @@ namespace RM.App.Views
         public EditPerformerWindow()
         {
             InitializeComponent();
+
+            DataContextChanged += OnDataContextChanged;
+        }
+
+        private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is EditPerformerWindowViewModel oldViewModel)
+            {
+                oldViewModel.RequestClose -= OnRequestClose;
+            }
+
+            if (e.NewValue is EditPerformerWindowViewModel newViewModel)
+            {
+                newViewModel.RequestClose += OnRequestClose;
+            }
+        }
+
+        private void OnRequestClose(object sender, System.EventArgs e)
+        {
+            DialogResult = true;
+            Close();
         }
     }
 }

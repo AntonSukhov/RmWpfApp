@@ -118,6 +118,10 @@ RmWpfApp/
     │   ├── EditWorkTypeWindowViewModelFactory.cs
     │   ├── IPerformersViewModelFactory.cs
     │   ├── PerformersViewModelFactory.cs
+    │   ├── ICreatePerformerWindowViewModelFactory.cs
+    │   ├── CreatePerformerWindowViewModelFactory.cs
+    │   ├── IEditPerformerWindowViewModelFactory.cs
+    │   ├── EditPerformerWindowViewModelFactory.cs
     │   ├── IAboutWindowViewModelFactory.cs
     │   └── AboutWindowViewModelFactory.cs
     ├── Mapping/
@@ -138,12 +142,16 @@ RmWpfApp/
     │   ├── WorkUnitsViewModel.cs
     │   ├── WorkTypesViewModel.cs
     │   ├── EditWorkTypeWindowViewModel.cs
+    │   ├── CreatePerformerWindowViewModel.cs
+    │   ├── EditPerformerWindowViewModel.cs
     │   ├── PerformersViewModel.cs
     │   └── AboutWindowViewModel.cs
     ├── Views/
     │   ├── ApplicationWindow.xaml / .xaml.cs
     │   ├── AboutWindow.xaml / .xaml.cs
     │   ├── EditWorkTypeWindow.xaml / .xaml.cs
+    │   ├── CreatePerformerWindow.xaml / .xaml.cs
+    │   ├── EditPerformerWindow.xaml / .xaml.cs
     │   ├── WorkUnitsView.xaml / .xaml.cs
     │   ├── WorkTypesView.xaml / .xaml.cs
     │   └── PerformersView.xaml / .xaml.cs
@@ -153,14 +161,14 @@ RmWpfApp/
 | Папка / Файл | Слой | Назначение |
 |---|---|---|
 | `App.xaml.cs` | Точка входа | Строит `IServiceCollection`, собирает `ServiceProvider`, создаёт главное окно и запускает приложение |
-| `Views/` | View | WPF-окна и пользовательские элементы (`ApplicationWindow` — главное окно с Menu/ToolBar/TabControl, `WorkUnitsView`, `WorkTypesView`, `PerformersView` — UserControl для вкладок, `AboutWindow` — модальное окно «О программе», `EditWorkTypeWindow` — модальное окно создания/редактирования вида работ) |
+| `Views/` | View | WPF-окна и пользовательские элементы (`ApplicationWindow` — главное окно с Menu/ToolBar/TabControl, `WorkUnitsView`, `WorkTypesView`, `PerformersView` — UserControl для вкладок, `AboutWindow` — модальное окно «О программе», `EditWorkTypeWindow` — модальное окно создания/редактирования вида работ, `CreatePerformerWindow` — модальное окно создания исполнителя договоров, `EditPerformerWindow` — модальное окно просмотра/редактирования исполнителя договоров) |
 | `ViewModels/` | ViewModel | Презентационная логика (`ApplicationWindowViewModel`, `WorkUnitsViewModel`, `WorkTypesViewModel`, `EditWorkTypeWindowViewModel`, `PerformersViewModel`, `AboutWindowViewModel`), выставляют `RelayCommand` |
-| `Models/` | Model | Доменные данные (`WorkUnit`: Id, Name; `WorkType`: Id, Name, WorkUnit; `Performer`: Id, EntityId, Surname, Name, Patronymic, Gender, Snils, Inn, PassportNumber) |
+| `Models/` | Model | Доменные данные (`WorkUnit`: Id, Name; `WorkType`: Id, Name, WorkUnit; `Performer`: Id, EntityId, Surname, Name, Patronymic, Gender, Snils, Inn, паспортные данные — PassportNumber, PassportSeries, PassportIssuePlace, PassportIssueDate, PassportDepartmentCode, PassportBirthPlace, PassportBirthDate, PassportRegistrationPlace; аудиторские — CreateDate, EditDate, Creator, Editor) |
 | `Enums/` | Model | Вспомогательные перечисления (`DialogMode`: `Create` / `Edit`) |
 | `Factories/` | Инфраструктура | `I*ViewModelFactory` / `*ViewModelFactory` — создают ViewModels из DI-scope |
 | `Dependencies/` | Инфраструктура | Контейнеры зависимостей по модулям (`Dependencies/WorkTypes`, `Dependencies/Performers`): группируют `Services`, `Factories` и `Mappers`, чтобы передать ViewModel одним параметром |
-| `Extensions/` | Инфраструктура | `ServiceCollectionExtensions` — DI-регистрации (API-клиенты, сервисы, UI-объекты, конфигурации, контейнеры зависимостей, ViewModel-фабрики, AutoMapper) |
-| `Mapping/` | Инфраструктура | AutoMapper-профили `WorkUnitMappingProfile` (`WorkUnitResponse` → `WorkUnit`), `WorkTypeMappingProfile` (`WorkTypeResponse` → `WorkType`) и `PerformerMappingProfile` (`PerformerResponse` → `Performer`) |
+| `Extensions/` | Инфраструктура | `ServiceCollectionExtensions` — DI-регистрации (API-клиенты, сервисы, UI-объекты, конфигурации, контейнеры зависимостей, ViewModel-фабрики, AutoMapper); `ApiExceptionExtensions` — распознавание ошибок валидации (HTTP 422) и разбор `ValidationProblemDetails` из тела ответа |
+| `Mapping/` | Инфраструктура | AutoMapper-профили `WorkUnitMappingProfile` (`WorkUnitResponse` → `WorkUnit`), `WorkTypeMappingProfile` (`WorkTypeResponse` → `WorkType`) и `PerformerMappingProfile` (`PerformerResponse` → `Performer`, `Performer` → `PerformerCreationRequest` с явным правилом для nullable-дат) |
 | `Resources/` | View | `ResourceDictionary`-и, подключаемые в `App.xaml`; конвертеры значений объявляются только здесь (`Resources/Converters.xaml`) |
 
 ### Базовые классы (Infrastructure.MvvmBase)
@@ -240,6 +248,7 @@ classDiagram
         <<interface>>
         +GetAllAsync(PageOptionsRequest) Task~IReadOnlyCollection~PerformerResponse~~
         +GetByIdAsync(Guid) Task~PerformerResponse~
+        +CreateAsync(PerformerCreationRequest) Task~Guid~
         +DeleteAsync(Guid) Task
     }
 
@@ -299,6 +308,17 @@ class WorkUnit {
         +Snils : string
         +Inn : string
         +PassportNumber : string
+        +PassportSeries : string
+        +PassportIssuePlace : string
+        +PassportIssueDate : DateTime?
+        +PassportDepartmentCode : string
+        +PassportBirthPlace : string
+        +PassportBirthDate : DateTime?
+        +PassportRegistrationPlace : string
+        +CreateDate : DateTime
+        +EditDate : DateTime?
+        +Creator : string
+        +Editor : string
     }
 
     class ApplicationWindowViewModel {
@@ -358,7 +378,11 @@ class WorkUnit {
         -_container : Container
         +Performers : ObservableCollection~Performer~
         +ReloadPerformersCommand : RelayCommand
+        +CreatePerformerCommand : RelayCommand
+        +DeletePerformerCommand : RelayCommand
         -ExecuteReloadPerformers(obj)
+        -ExecuteCreatePerformer(obj)
+        -ExecuteDeletePerformer(obj)
     }
 
     class AboutWindowViewModel {
@@ -573,11 +597,11 @@ flowchart LR
 |---|---|---|
 | `RegisterHttpClients` | HttpClient `"RmWebApi"` с `BaseAddress` из `App.config` (ключ `RmWebApiBaseUrl`) и `Timeout` 30 сек | Transient (через `AddHttpClient`) |
 | `RegisterServices` | `IWorkTypeService → WorkTypeService`, `IWorkUnitService → WorkUnitService`, `IPerformerService → PerformerService`, `INotificationService → MessageBoxNotificationService`, `IDialogService → DialogService`, `IWindowService → WindowService`, `IRegionService → RegionService` | Transient / Singleton |
-| `RegisterUiObjects` | `ApplicationWindow`, `AboutWindow`, `EditWorkTypeWindow`, `WorkUnitsView`, `WorkTypesView`, `PerformersView` | Singleton / Transient |
-| `RegisterUiConfigurations` | `Dictionary<Type, WindowConfiguration>`, `Dictionary<Type, RegionItemConfiguration>`, `Dictionary<Type, DialogConfiguration>` | Singleton |
+| `RegisterUiObjects` | `ApplicationWindow`, `AboutWindow`, `EditWorkTypeWindow`, `WorkUnitsView`, `WorkTypesView`, `PerformersView`, `EditPerformerWindow`, `CreatePerformerWindow` | Singleton / Transient |
+| `RegisterUiConfigurations` | `Dictionary<Type, WindowConfiguration>`, `Dictionary<Type, RegionItemConfiguration>`, `Dictionary<Type, DialogConfiguration>` (включая `EditPerformerWindowViewModel` и `CreatePerformerWindowViewModel`) | Singleton |
 | `RegisterDependencyContainers` | `WorkTypes.Services`, `WorkTypes.Factories`, `WorkTypes.Mappers`, `WorkTypes.Container`, `Performers.Services`, `Performers.Mappers`, `Performers.Container` | Singleton |
 | `RegisterViewModels` | `ApplicationWindowViewModel`, `AboutWindowViewModel` | Singleton / Transient |
-| `RegisterFactories` | `IWorkUnitsViewModelFactory → WorkUnitsViewModelFactory`, `IWorkTypesViewModelFactory → WorkTypesViewModelFactory`, `IEditWorkTypeWindowViewModelFactory → EditWorkTypeWindowViewModelFactory`, `IPerformersViewModelFactory → PerformersViewModelFactory`, `IAboutWindowViewModelFactory → AboutWindowViewModelFactory` | Singleton |
+| `RegisterFactories` | `IWorkUnitsViewModelFactory → WorkUnitsViewModelFactory`, `IWorkTypesViewModelFactory → WorkTypesViewModelFactory`, `IEditWorkTypeWindowViewModelFactory → EditWorkTypeWindowViewModelFactory`, `IPerformersViewModelFactory → PerformersViewModelFactory`, `ICreatePerformerWindowViewModelFactory → CreatePerformerWindowViewModelFactory`, `IEditPerformerWindowViewModelFactory → EditPerformerWindowViewModelFactory`, `IAboutWindowViewModelFactory → AboutWindowViewModelFactory` | Singleton |
 | `RegisterAutoMapperProfiles` | `WorkUnitMappingProfile`, `WorkTypeMappingProfile`, `PerformerMappingProfile`, `IMapper<,> → Mapper<,>` | Singleton |
 
 ### Соглашение по добавлению нового ViewModel-модуля
@@ -605,6 +629,7 @@ flowchart LR
 ## Сборка и запуск
 
 ```bash
+```bash
 # Сборка через MSBuild (проект старого формата, требует .NET Framework 4.8 targeting pack)
 msbuild RM.App.sln /p:Configuration=Debug
 
@@ -612,6 +637,9 @@ msbuild RM.App.sln /p:Configuration=Debug
 
 # Запуск собранного исполняемого файла
 RM.App\bin\Debug\RM.App.exe
+```
+
+> **ВАЖНО — ЗАПРЕЩЕНО:** `dotnet build` / `dotnet restore` / `dotnet msbuild` для этого проекта использовать нельзя **ни при каких условиях**, включая «проверить ошибку» или «посмотреть вывод». SDK-восстановление создаёт `project.assets.json` в формате, нечитаемом классическим MSBuild, из-за чего сборка падает с ложными ошибками об отсутствующих ссылках и требует нескольких минут на восстановление. Восстановление и сборку выполняй только полным MSBuild из Visual Studio (обёртка `.vscode/msbuild.ps1`, задачи VS Code `Restore NuGet` / `Build Debug`). Подробности — в `AGENTS.md`.
 ```
 
 Приложение открывает главное окно **«Рабочее место сотрудника»** (`ApplicationWindow`). Пункты меню **«Модули → Модуль работы с ГПД → Справочник единиц работ / Справочник видов работ / Справочник исполнителей»**, а также соответствующие кнопки на панели инструментов открывают справочники во вкладках `TabControl` (заголовки вкладок задаются в `RegionItemConfiguration`: «Единицы работ», «Виды работ», «Исполнители договоров»). Выбор вкладки загружает данные из REST API (базовый URL задаётся в `App.config` как `RmWebApiBaseUrl`). Кнопка **«Закрыть»** закрывает все открытые вкладки. Пункт меню **«Справка → О программе»** открывает модальное окно «О программе». В справочнике видов работ команды **«Создать вид работ»**, **«Редактировать вид работ»** и **«Удалить вид работ»** (меню «Действия», панель инструментов и контекстное меню таблицы) открывают модальное окно `EditWorkTypeWindow` или запрашивают подтверждение; после сохранения запись добавляется/обновляется в таблице. Справочник исполнителей договоров пока реализует только отображение (чтение) списка: команда **«Обновить список исполнителей»** перезагружает данные из API.
@@ -624,7 +652,7 @@ RM.App\bin\Debug\RM.App.exe
 | `Infrastructure.Mapping.AutoMapper` | 2.0.0 | Обёртка AutoMapper для DI |
 | `Infrastructure.MvvmBase` | 1.0.0 | Базовые классы MVVM (NotifyPropertyChangedBase, LoadingViewModelBase, RelayCommand) |
 | `Infrastructure.Wpf` | 1.1.0 | WPF-сервисы (IWindowService, IRegionService, INotificationService) |
-| `RM.Api` | 2.2.0 | API-клиенты, DTO и сервисы |
+| `RM.Api` | 2.3.0 | API-клиенты, DTO и сервисы |
 
 ---
 
@@ -639,8 +667,13 @@ RM.App\bin\Debug\RM.App.exe
 - `WorkTypesViewModel.ExecuteDeleteWorkType` перед удалением запрашивает подтверждение через `INotificationService.Show(..., NotificationButton.YesNo, NotificationIcon.Question)`, затем вызывает `IWorkTypeService.DeleteAsync(SelectedWorkType.Id)` и удаляет строку из `WorkTypes` локально. Команда недоступна, когда `SelectedWorkType == null` (`CanExecuteDeleteWorkType`), а `SelectedWorkType` вызывает `RaiseCanExecuteChanged()` при каждом изменении.
 - `WorkTypesViewModel.ExecuteEditWorkType` открывает `EditWorkTypeWindow` в режиме `DialogMode.Edit`, заполняет поля `WorkTypeName` и `SelectedWorkUnit` текущими значениями, после сохранения обновляет имя и единицу работ в коллекции `WorkTypes` локально.
 - `DialogMode.Edit` объявлен в перечислении и поддержан заголовком окна; сценарий редактирования вызывается из `WorkTypesViewModel.ExecuteEditWorkType`.
-- `PerformersViewModel` — полностью рабочий: наследник `LoadingViewModelBase`, получает зависимости через `Dependencies.Performers.Container`, загружает список через `IPerformerService.GetAllAsync`, отображает в `DataGrid` (Фамилия, Имя, Отчество, Пол, СНИЛС, ИНН, Номер паспорта). CRUD-операции не реализованы.
+- `PerformersViewModel` — наследник `LoadingViewModelBase`, получает зависимости через `Dependencies.Performers.Container`, загружает список через `IPerformerService.GetAllAsync`, отображает в `DataGrid` (Фамилия, Имя, Отчество, Пол, СНИЛС, ИНН, Номер паспорта); реализованы создание (через `CreatePerformerWindow`) и удаление.
 - `PerformersViewModelFactory` внедряет `Container` и передаёт его в конструктор `PerformersViewModel`.
 - Базовый URL API (`RmWebApiBaseUrl`) задаётся в `App.config` и жёстко привязан к `https://192.168.122.1:5001/`; `HttpClient` создаётся с таймаутом 30 секунд, при отсутствии ключа бросается `InvalidOperationException`.
 - Тестовый проект отсутствует.
 - `WorkTypesView`, `WorkUnitsView`, `PerformersView` и `EditWorkTypeWindow` загружают данные автоматически при событии `Loaded` (`OnLoaded`).
+- `EditPerformerWindow` и `CreatePerformerWindow` — раздельные окна для просмотра/редактирования и создания исполнителя договоров: у создания своя входная модель (`PerformerCreationRequest` из API) и своя логика сохранения (вызов API внутри окна), поэтому одно окно с режимами не используется. Оба окна привязаны к свойству `Performer` соответствующей ViewModel, которое инициализируется в конструкторе. Пол связывается через `GenderToBooleanConverter` (`ConverterParameter=Male` / `Female`, снятие переключателя не изменяет модель), даты — через `DatePicker.SelectedDate`; `PassportIssueDate` и `PassportBirthDate` объявлены как `DateTime?`, чтобы корректно отражать очистку значения. В окне создания блок «Список договоров» отсутствует (связанных договоров у нового исполнителя нет); в окне редактирования он отображается всегда.
+- `CreatePerformerWindowViewModel` получает `IPerformerService`, `INotificationService` и `IMapper<Performer, PerformerCreationRequest>` через конструктор; их внедряет `CreatePerformerWindowViewModelFactory`, которая регистрируется в `RegisterFactories()` и получает зависимости автоматически. В окне создания поле `Creator` автоматически заполняется именем текущего пользователя Windows (`WindowsIdentity.GetCurrent().Name`, формат `DOMAIN\username`), чтобы пройти серверную валидацию `PerformerCreationModelValidator`.
+- Сохранение исполнителя: `CreatePerformerWindowViewModel.ExecuteSavePerformer` проверяет обязательность дат (`PassportIssueDate`/`PassportBirthDate` не могут быть `null`), затем маппит `Performer` → `PerformerCreationRequest` через `IMapper<Performer, PerformerCreationRequest>` (правило в `PerformerMappingProfile`; `null`-даты заменяются на `default`, но до маппера они уже проверены) и вызывает `IPerformerService.CreateAsync` **непосредственно в окне**: при успехе присваивается `Performer.Id`, выставляется признак `IsCreated` и окно закрывается через `RequestClose`; при ошибке окно остаётся открытым, а введенные данные сохраняются в форме. `PerformersViewModel.ExecuteCreatePerformer` после закрытия диалога при `IsCreated == true` добавляет в коллекцию `Performers` тот же экземпляр `Performer`, что был введён в окне, — повторный запрос к API не выполняется (аналогично `WorkTypesViewModel.ExecuteCreateWorkType`).
+- `EditPerformerWindowViewModel` поддерживает только режимы `DialogMode.Edit` / `DialogMode.View` (заголовок окна). В режиме `View` сохранение просто закрывает окно; в режиме `Edit` — заглушка: метод обновления исполнителя договоров в API (`RM.Api`) пока не реализован, поэтому показывается уведомление «Обновление исполнителя договоров пока не реализовано», окно не закрывается. После появления метода в API заглушка заменяется вызовом обновления.
+- Ошибки создания исполнителя разделяются в `CreatePerformerWindowViewModel`: при HTTP 422 (`ApiExceptionExtensions.IsValidationError`) пользователю показываются конкретные сообщения сервера по полям из `ValidationProblemDetails` (`GetValidationErrorsText`), остальные ошибки — общим сообщением «Попробуйте повторить позже». На время запроса окно блокируется индикатором `LoadingAdornerHelper.IsLoading`.

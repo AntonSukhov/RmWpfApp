@@ -9,5 +9,6 @@
          собственные классы добавляются сюда только при отсутствии библиотечного аналога. -->
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <conv:GenderConverter x:Key="GenderConverter" />
+    <conv:GenderToBooleanConverter x:Key="GenderToBooleanConverter" />
 
 </ResourceDictionary>
