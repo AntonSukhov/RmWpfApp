@@ -294,6 +294,11 @@
                     IsDefault="True"
                     MinWidth="75"
                     Command="{Binding SavePerformerCommand}" />
+
+            <Button Content="Отмена"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    MinWidth="75"/>
         </StackPanel>
     </Grid>
 </Window>
